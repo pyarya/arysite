@@ -375,6 +375,34 @@
   transform: scale(1.08);
 }
 
+/* tracking note */
+.pf-privacy {
+  margin: 2rem auto 0;
+  max-width: 70ch;
+  text-align: center;
+  font-size: 0.7rem;
+  color: #72718a;
+}
+.pf-privacy button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.pf-privacy button:hover:not(:disabled) {
+  color: var(--highlight);
+}
+.light .pf-privacy button:hover:not(:disabled) {
+  color: var(--purplight);
+}
+.pf-privacy button:disabled {
+  text-decoration: none;
+  cursor: default;
+}
+
 /* lightbox */
 .pf-lightbox {
   position: fixed;

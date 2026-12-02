@@ -142,6 +142,11 @@ const cards = await Promise.all(
     ))}
   </div>
 
+  <p class="pf-privacy">
+    this site counts visits (approx. location, network, time on page) with its own code, no third parties or ads.
+    <button type="button" id="pf-optout">don't count me</button>
+  </p>
+
   <div class="pf-lightbox" id="pf-lightbox" aria-hidden="true">
     <button class="pf-close" type="button" aria-label="close">×</button>
     <img alt="" />
@@ -196,6 +201,23 @@ const cards = await Promise.all(
       box.querySelector(".pf-close")!.addEventListener("click", close);
     }
     document.addEventListener("astro:page-load", initProjects);
+    document.addEventListener("astro:page-load", () => {
+      const btn = document.getElementById("pf-optout") as HTMLButtonElement | null;
+      if (!btn) return;
+      const done = () => {
+        btn.textContent = "not counting you ✓";
+        btn.disabled = true;
+      };
+      try {
+        if (localStorage.getItem("aa_notrack")) done();
+        btn.addEventListener("click", () => {
+          localStorage.setItem("aa_notrack", "1");
+          done();
+        });
+      } catch {
+        btn.hidden = true;
+      }
+    });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") document.getElementById("pf-lightbox")?.classList.remove("open");
     });
