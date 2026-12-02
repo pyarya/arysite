@@ -37,7 +37,6 @@
   color: var(--bg-colour-light);
 }
 
-.pf-headline,
 .pf-stats {
   list-style: none;
   padding: 0;
@@ -46,10 +45,6 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
-.pf-headline {
-  justify-content: center;
-}
-.pf-headline li,
 .pf-stats li {
   display: flex;
   flex-direction: column;
@@ -59,23 +54,13 @@
   padding: 0.5rem 0.9rem;
   min-width: 7.5rem;
 }
-.light .pf-headline li,
 .light .pf-stats li {
   background: var(--bg-colour-light);
 }
-.pf-headline strong {
-  font-size: 1.5rem;
-  color: var(--highlight);
-}
-.light .pf-headline strong {
-  color: var(--purplight);
-}
-.pf-headline span,
 .pf-stats span {
   font-size: 0.75rem;
   color: #9a99b0;
 }
-.light .pf-headline span,
 .light .pf-stats span {
   color: #5a554d;
 }
