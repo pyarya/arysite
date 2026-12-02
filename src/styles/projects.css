@@ -7,36 +7,6 @@
   line-height: 1.45;
 }
 
-.pf-actions {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1.25rem 0;
-}
-
-.pf-btn {
-  font-family: inherit;
-  font-size: 0.95rem;
-  text-decoration: none;
-  color: var(--bg-colour);
-  background: var(--highlight);
-  border: none;
-  border-radius: 9999px;
-  padding: 0.45rem 1rem;
-  cursor: pointer;
-  transition: transform 0.3s cubic-bezier(0.47, 2.02, 0.31, -0.36), box-shadow 0.2s ease;
-}
-.pf-btn:hover,
-.pf-btn:focus-visible {
-  transform: scale(1.1);
-  box-shadow: 0 8px 15px rgba(0, 0, 0, 0.25);
-}
-.light .pf-btn {
-  background: var(--purplight);
-  color: var(--bg-colour-light);
-}
-
 .pf-stats {
   list-style: none;
   padding: 0;
@@ -444,8 +414,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pf-card,
   .pf-hero img,
-  .pf-gallery img,
-  .pf-btn {
+  .pf-gallery img {
     transition: none;
   }
   .pf-sections {
