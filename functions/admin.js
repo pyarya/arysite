@@ -1,0 +1,202 @@
+// GET /admin — password-protected visitor dashboard (HTTP basic auth, any username).
+import { ensureSchema } from "../analytics/db.js";
+
+const TZ_DEFAULT = "America/Edmonton";
+
+const esc = (v) =>
+  String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+function dur(ms) {
+  const s = Math.round((ms || 0) / 1000);
+  if (s < 60) return `${s}s`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}m ${s % 60}s`;
+  return `${Math.floor(m / 60)}h ${m % 60}m`;
+}
+
+function safeEqual(a, b) {
+  const x = new TextEncoder().encode(a);
+  const y = new TextEncoder().encode(b);
+  let diff = x.length ^ y.length;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) diff |= (x[i] ?? 0) ^ (y[i] ?? 0);
+  return diff === 0;
+}
+
+function authorized(request, password) {
+  const h = request.headers.get("authorization") || "";
+  if (!h.startsWith("Basic ")) return false;
+  let decoded = "";
+  try {
+    decoded = atob(h.slice(6));
+  } catch {
+    return false;
+  }
+  const pass = decoded.slice(decoded.indexOf(":") + 1);
+  return safeEqual(pass, password);
+}
+
+const HEADERS = {
+  "content-type": "text/html; charset=utf-8",
+  "cache-control": "no-store",
+  "x-robots-tag": "noindex, nofollow",
+  "referrer-policy": "no-referrer",
+};
+
+export async function onRequestGet({ request, env }) {
+  if (!env.ADMIN_PASSWORD) {
+    return new Response("Set the ADMIN_PASSWORD secret in Cloudflare Pages to enable /admin.", { status: 503 });
+  }
+  if (!authorized(request, env.ADMIN_PASSWORD)) {
+    return new Response("auth required", {
+      status: 401,
+      headers: { "www-authenticate": 'Basic realm="arysite analytics", charset="UTF-8"', "cache-control": "no-store" },
+    });
+  }
+  if (!env.DB) {
+    return new Response("Bind a D1 database named DB to this Pages project to enable analytics.", { status: 503 });
+  }
+
+  const db = env.DB;
+  await ensureSchema(db);
+  const tz = env.ANALYTICS_TZ || TZ_DEFAULT;
+  const fmt = new Intl.DateTimeFormat("en-CA", { timeZone: tz, dateStyle: "medium", timeStyle: "short" });
+  const when = (iso) => (iso ? fmt.format(new Date(iso)) : "");
+  const where = (r) => [r.city, r.region, r.country].filter(Boolean).join(", ") || "unknown";
+
+  const { results: visitors } = await db
+    .prepare(
+      `SELECT v.*, COUNT(s.id) AS visits, COALESCE(SUM(s.duration_ms), 0) AS total_ms
+       FROM visitors v LEFT JOIN visits s ON s.visitor_id = v.id
+       GROUP BY v.id ORDER BY v.last_seen DESC LIMIT 500`,
+    )
+    .all();
+
+  const { results: visits } = await db
+    .prepare(
+      `SELECT * FROM visits WHERE visitor_id IN (SELECT id FROM visitors ORDER BY last_seen DESC LIMIT 500)
+       ORDER BY started_at DESC LIMIT 5000`,
+    )
+    .all();
+
+  const byVisitor = new Map();
+  for (const v of visits) {
+    if (!byVisitor.has(v.visitor_id)) byVisitor.set(v.visitor_id, []);
+    byVisitor.get(v.visitor_id).push(v);
+  }
+
+  const totalVisits = visitors.reduce((n, v) => n + v.visits, 0);
+  const totalMs = visitors.reduce((n, v) => n + v.total_ms, 0);
+  const named = visitors.filter((v) => v.label).length;
+
+  const rows = visitors
+    .map((v) => {
+      const list = byVisitor.get(v.id) || [];
+      const detail = list
+        .map((s) => {
+          let pages = [];
+          try {
+            pages = JSON.parse(s.pages);
+          } catch {}
+          return `<tr><td>${esc(when(s.started_at))}</td><td>${esc(dur(s.duration_ms))}</td><td>${esc(where(s))}</td>
+            <td>${pages.map(esc).join(" → ")}</td><td class="ref">${esc(s.referrer || "")}</td></tr>`;
+        })
+        .join("");
+      const who = v.label
+        ? `<strong>${esc(v.label)}</strong>`
+        : `<span class="anon">anonymous · ${esc(v.id.slice(0, 6))}</span>`;
+      return `<tbody class="visitor${v.label ? " named" : ""}">
+        <tr class="row" tabindex="0">
+          <td>${who}</td><td class="num">${v.visits}</td>
+          <td>${esc(when(v.first_seen))}</td><td>${esc(when(v.last_seen))}</td>
+          <td>${esc(where(v))}</td>
+          <td class="num">${esc(dur(v.total_ms))}</td>
+          <td class="num">${esc(dur(v.visits ? v.total_ms / v.visits : 0))}</td>
+        </tr>
+        <tr class="sub" hidden><td colspan="7">
+          <table class="inner"><thead><tr><th>visit started</th><th>length</th><th>location</th><th>pages</th><th>came from</th></tr></thead>
+          <tbody>${detail || '<tr><td colspan="5">no visits</td></tr>'}</tbody></table>
+          <p class="ua">${esc(v.user_agent || "")}</p>
+        </td></tr>
+      </tbody>`;
+    })
+    .join("");
+
+  const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex"><title>visitors · analytics</title>
+<style>
+  :root { --bg:#1c2127; --shade:#171a20; --fg:#f5f5f5; --dim:#9a99b0; --hi:#ffabff; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:1200px; padding:1.5rem 1rem; background:var(--bg); color:var(--fg);
+         font-family:"Source Code Pro", ui-monospace, monospace; font-size:14px; }
+  h1 { margin:0 0 1rem; color:var(--hi); }
+  .cards { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+  .cards div { background:var(--shade); border-radius:14px; padding:.6rem 1rem; min-width:9rem; }
+  .cards strong { display:block; font-size:1.4rem; color:var(--hi); }
+  .cards span, .anon, .ua, th { color:var(--dim); }
+  .panel { background:var(--shade); border-radius:18px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid #72718a44; vertical-align:top; }
+  th { font-weight:500; white-space:nowrap; }
+  .num { text-align:right; white-space:nowrap; }
+  tr.row { cursor:pointer; } tr.row:hover, tr.row:focus { background:#ffffff0a; outline:none; }
+  .inner { background:var(--bg); border-radius:10px; }
+  .ref { max-width:22ch; overflow-wrap:anywhere; color:var(--dim); }
+  .ua { font-size:.75rem; margin:.4rem 0 0; }
+  input, button { font:inherit; border-radius:9999px; border:1.5px solid var(--hi); background:none; color:var(--fg); padding:.35rem .8rem; }
+  button { color:var(--hi); cursor:pointer; } button:hover { background:var(--hi); color:var(--bg); }
+  #link { color:var(--hi); overflow-wrap:anywhere; }
+  label { color:var(--dim); }
+  body.only-named tbody.visitor:not(.named) { display:none; }
+</style></head><body>
+<h1>visitors</h1>
+<div class="cards">
+  <div><strong>${visitors.length}</strong><span>visitors</span></div>
+  <div><strong>${named}</strong><span>from tracked links</span></div>
+  <div><strong>${totalVisits}</strong><span>visits</span></div>
+  <div><strong>${esc(dur(totalVisits ? totalMs / totalVisits : 0))}</strong><span>avg visit length</span></div>
+</div>
+
+<div class="panel">
+  <p style="margin-top:0">make a tracked link: whoever opens it shows up here under that name.</p>
+  <input id="name" placeholder="e.g. jane-shopify" maxlength="60">
+  <select id="page" style="font:inherit;border-radius:9999px;padding:.35rem .6rem;background:none;color:inherit;border:1.5px solid var(--hi)">
+    <option value="/projects">/projects</option><option value="/">/ (home)</option>
+  </select>
+  <button id="copy" type="button">copy link</button>
+  <p id="link"></p>
+</div>
+
+<div class="panel">
+  <label><input type="checkbox" id="onlyNamed" style="padding:0"> only show tracked-link visitors</label>
+  <table>
+    <thead><tr><th>user</th><th class="num">visits</th><th>first visited</th><th>last visited</th><th>location</th><th class="num">total time</th><th class="num">avg visit</th></tr></thead>
+    ${rows || '<tbody><tr><td colspan="7">no visitors yet</td></tr></tbody>'}
+  </table>
+  <p class="ua">times in ${esc(tz)} · location is approximate (from IP) · click a row for each visit · your own visits from this browser are not counted</p>
+</div>
+
+<script>
+  try { localStorage.setItem("aa_notrack", "1"); } catch (e) {}
+  document.querySelectorAll("tr.row").forEach((r) => {
+    const toggle = () => { const s = r.nextElementSibling; s.hidden = !s.hidden; };
+    r.addEventListener("click", toggle);
+    r.addEventListener("keydown", (e) => { if (e.key === "Enter") toggle(); });
+  });
+  document.getElementById("onlyNamed").addEventListener("change", (e) => document.body.classList.toggle("only-named", e.target.checked));
+  const name = document.getElementById("name"), page = document.getElementById("page"), out = document.getElementById("link");
+  const make = () => {
+    const slug = name.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    out.textContent = slug ? location.origin + page.value + "?r=" + slug : "";
+    return out.textContent;
+  };
+  name.addEventListener("input", make); page.addEventListener("change", make);
+  document.getElementById("copy").addEventListener("click", async () => {
+    const url = make(); if (!url) return;
+    try { await navigator.clipboard.writeText(url); out.textContent = url + "  ✓ copied"; } catch (e) {}
+  });
+</script>
+</body></html>`;
+
+  return new Response(html, { headers: HEADERS });
+}

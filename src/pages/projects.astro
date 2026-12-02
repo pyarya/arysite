@@ -1,0 +1,203 @@
+---
+import { Image, getImage } from "astro:assets";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { projects, allTags } from "../data/projects";
+import "../styles/posts.css";
+import "../styles/projects.css";
+
+const PageTitle = "projects";
+
+// Same palette as the colourful page titles, one accent per card.
+const ACCENTS = [
+  "#eb475d",
+  "hsl(46 80% 60%)",
+  "hsl(280 80% 60%)",
+  "hsl(207 80% 60%)",
+  "hsl(159 43% 59%)",
+  "hsl(12 80% 60%)",
+  "hsl(234 80% 60%)",
+];
+
+const STATUS = {
+  competed: "competed",
+  complete: "complete",
+  wip: "in progress",
+};
+
+// Full-size versions for the lightbox.
+const big = async (src) => (await getImage({ src, width: 1600, format: "webp" })).src;
+const cards = await Promise.all(
+  projects.map(async (p, i) => ({
+    ...p,
+    accent: ACCENTS[i % ACCENTS.length],
+    heroBig: p.hero ? await big(p.hero.src) : null,
+    galleryBig: await Promise.all(p.gallery.map((g) => big(g.src))),
+  })),
+);
+---
+
+<BaseLayout PageTitle={PageTitle} FancyTitle={true}>
+  <section class="pf-intro" transition:animate="fade">
+    <p>
+      hi! i'm aryan, an electrical engineering student at the
+      <a href="https://www.ualberta.ca">university of alberta</a>. most of my degree has been spent
+      on underwater robots: i lead the <a href="https://arvp.org">autonomous robotic vehicle project</a>,
+      and i've interned in construction robotics, scientific instrumentation and, most recently, at SEAMOR.
+      here's what i've built. tap any card for the details.
+    </p>
+    <div class="pf-actions">
+      <a class="pf-btn" href="mailto:aryal2@ualberta.ca">email me</a>
+      <a class="pf-btn" href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">linkedin</a>
+      <button class="pf-btn resume" type="button">resume</button>
+    </div>
+    <ul class="pf-headline">
+      <li><strong>9th / 60</strong><span>RoboSub 2025</span></li>
+      <li><strong>#1</strong><span>Canadian team</span></li>
+      <li><strong>{projects.length}</strong><span>projects</span></li>
+      <li><strong>16.0 dB</strong><span>@ 2.5 GHz</span></li>
+    </ul>
+  </section>
+
+  <div class="filter-container pf-filter" role="toolbar" aria-label="filter projects">
+    <button class="pf-tag active" data-tag="all">all</button>
+    {allTags.map((tag) => <button class="pf-tag" data-tag={tag}>{tag}</button>)}
+  </div>
+
+  <div class="pf-list">
+    {cards.map((p) => (
+      <article
+        class={`pf-card ${p.hero ? "" : "pf-card--nohero"}`}
+        id={p.slug}
+        data-tags={p.tags.join(",")}
+        style={`--accent:${p.accent}`}
+      >
+        <div class="pf-top">
+          {p.hero && (
+            <a class="pf-hero lb" href={p.heroBig} data-caption={p.hero.alt}>
+              <Image src={p.hero.src} alt={p.hero.alt} widths={[360, 720]} sizes="(max-width: 725px) 90vw, 360px" />
+            </a>
+          )}
+          <div class="pf-summary">
+            <p class="pf-meta">
+              <span>{p.org}</span>
+              <span class={`pf-status pf-status--${p.status}`}>{STATUS[p.status]}</span>
+            </p>
+            <h2 class="pf-title"><a href={`#${p.slug}`}>{p.title}</a></h2>
+            <p class="pf-hook">{p.hook}</p>
+            {p.stats.length > 0 && (
+              <ul class="pf-stats">
+                {p.stats.map((s) => (
+                  <li><strong>{s.value}</strong><span>{s.label}</span></li>
+                ))}
+              </ul>
+            )}
+            <ul class="tag-list pf-tech">
+              {p.tech.map((t) => <li class="tag">{t}</li>)}
+            </ul>
+          </div>
+        </div>
+
+        <details class="pf-details">
+          <summary>the details</summary>
+          <div class="pf-sections">
+            {p.sections.map((s) => (
+              <section class={s.table ? "pf-wide" : ""}>
+                <h3>{s.heading}</h3>
+                {s.text && <p>{s.text}</p>}
+                {s.table && (
+                  <div class="pf-table-wrap">
+                    <table>
+                      <thead><tr>{s.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                      <tbody>
+                        {s.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {s.items && <ul>{s.items.map((it) => <li>{it}</li>)}</ul>}
+              </section>
+            ))}
+          </div>
+          {p.quote && (
+            <blockquote class="pf-quote">
+              “{p.quote.text}”
+              <cite>{p.quote.who}</cite>
+            </blockquote>
+          )}
+        </details>
+
+        {p.gallery.length > 0 && (
+          <ul class="pf-gallery">
+            {p.gallery.map((g, i) => (
+              <li>
+                <a class="lb" href={p.galleryBig[i]} data-caption={g.caption ?? g.alt}>
+                  <Image src={g.src} alt={g.alt} widths={[180, 360]} sizes="180px" />
+                </a>
+                {g.caption && <span>{g.caption}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+    ))}
+  </div>
+
+  <div class="pf-lightbox" id="pf-lightbox" aria-hidden="true">
+    <button class="pf-close" type="button" aria-label="close">×</button>
+    <img alt="" />
+    <p class="pf-caption"></p>
+  </div>
+
+  <script>
+    function initProjects() {
+      const list = document.querySelector(".pf-list");
+      if (!list) return;
+
+      // tag filter
+      const buttons = document.querySelectorAll<HTMLButtonElement>(".pf-tag");
+      buttons.forEach((btn) =>
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.toggle("active", b === btn));
+          const tag = btn.dataset.tag;
+          list.querySelectorAll<HTMLElement>(".pf-card").forEach((card) => {
+            const show = tag === "all" || card.dataset.tags!.split(",").includes(tag!);
+            card.hidden = !show;
+          });
+        }),
+      );
+
+      // open a card's details when linked to directly (/projects#rf-amplifier)
+      if (location.hash) {
+        const target = document.querySelector<HTMLElement>(location.hash);
+        target?.querySelector("details")?.setAttribute("open", "");
+      }
+
+      // lightbox
+      const box = document.getElementById("pf-lightbox")!;
+      const img = box.querySelector("img")!;
+      const cap = box.querySelector(".pf-caption")!;
+      const close = () => {
+        box.classList.remove("open");
+        box.setAttribute("aria-hidden", "true");
+      };
+      list.querySelectorAll<HTMLAnchorElement>("a.lb").forEach((a) =>
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          img.src = a.href;
+          img.alt = a.querySelector("img")?.alt ?? "";
+          cap.textContent = a.dataset.caption ?? "";
+          box.classList.add("open");
+          box.setAttribute("aria-hidden", "false");
+        }),
+      );
+      box.addEventListener("click", (e) => {
+        if (e.target !== img) close();
+      });
+      box.querySelector(".pf-close")!.addEventListener("click", close);
+    }
+    document.addEventListener("astro:page-load", initProjects);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") document.getElementById("pf-lightbox")?.classList.remove("open");
+    });
+  </script>
+</BaseLayout>
