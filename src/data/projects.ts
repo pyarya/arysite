@@ -26,10 +26,11 @@ import chairInternals from "../assets/projects/chair-internals.png";
 // RF amplifier photos are optional: any of these files present in src/assets/projects/ get shown, in order.
 const rfFiles = import.meta.glob<{ default: ImageMetadata }>("../assets/projects/rf-*.{png,jpg,jpeg,webp}", { eager: true });
 const RF_CAPTIONS: Record<string, string> = {
-  "rf-1-bare": "Bare FR-4 board",
-  "rf-2-assembled": "First assembly",
-  "rf-3-final": "Final, hand-tuned board",
-  "rf-4-vna": "VNA: S11, S21, S22 from 1–6 GHz",
+  "rf-1-bare": "1. Bare FR-4 board",
+  "rf-2-assembled": "2. Assembled",
+  "rf-3-assembled-top": "3. Assembled, top view",
+  "rf-4-final": "4. Final, hand-tuned board",
+  "rf-5-vna": "VNA: 16.0 dB gain at 2.5 GHz (S11, S21, S22, 1–6 GHz)",
 };
 const rfGallery = Object.keys(rfFiles)
   .sort()
@@ -38,7 +39,7 @@ const rfGallery = Object.keys(rfFiles)
     const caption = RF_CAPTIONS[key] ?? "RF amplifier";
     return { src: rfFiles[path].default, alt: caption, caption };
   });
-const rfHero = rfGallery.find((g) => g.caption === RF_CAPTIONS["rf-3-final"]);
+const rfHero = rfGallery.find((g) => g.caption === RF_CAPTIONS["rf-4-final"]);
 
 export interface Pic {
   src: ImageMetadata;
