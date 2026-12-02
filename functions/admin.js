@@ -3,6 +3,19 @@ import { ensureSchema } from "../analytics/db.js";
 
 const TZ_DEFAULT = "America/Edmonton";
 
+// Networks that belong to internet/mobile providers, VPNs or relays rather than a workplace.
+// For these, "Person from <city>" says more than "Person from Telus".
+const ISP =
+  /telus|shaw|rogers|bell canada|bell mobility|videotron|vidéotron|cogeco|eastlink|freedom mobile|sasktel|teksavvy|distributel|novus|comcast|verizon|at&t|att-|t-mobile|tmobile|charter|spectrum|cox comm|centurylink|lumen|frontier|altice|optimum|sprint|google fiber|starlink|space exploration|vodafone|orange|telefonica|deutsche telekom|bt |virgin|sky |airtel|jio|reliance|bharti|icloud|cloudflare|akamai|fastly|nordvpn|expressvpn|mullvad|private relay|digitalocean|ovh|hetzner|linode|m247|datacamp|choopa|vultr/i;
+
+const isCompany = (org) => !!org && !ISP.test(org);
+
+function displayName(v) {
+  if (v.label) return v.label;
+  if (isCompany(v.org)) return `Person from ${v.org}`;
+  return `Person from ${v.city || v.region || v.country || "somewhere"}`;
+}
+
 const esc = (v) =>
   String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -86,7 +99,7 @@ export async function onRequestGet({ request, env }) {
 
   const totalVisits = visitors.reduce((n, v) => n + v.visits, 0);
   const totalMs = visitors.reduce((n, v) => n + v.total_ms, 0);
-  const named = visitors.filter((v) => v.label).length;
+  const companies = visitors.filter((v) => v.label || isCompany(v.org)).length;
 
   const rows = visitors
     .map((v) => {
@@ -101,10 +114,10 @@ export async function onRequestGet({ request, env }) {
             <td>${pages.map(esc).join(" → ")}</td><td class="ref">${esc(s.referrer || "")}</td></tr>`;
         })
         .join("");
-      const who = v.label
-        ? `<strong>${esc(v.label)}</strong>`
-        : `<span class="anon">anonymous · ${esc(v.id.slice(0, 6))}</span>`;
-      return `<tbody class="visitor${v.label ? " named" : ""}">
+      const known = v.label || isCompany(v.org);
+      const who = `<strong class="${known ? "" : "anon"}">${esc(displayName(v))}</strong>
+        <span class="net">${esc(v.org ? `network: ${v.org}` : "network: unknown")} · id ${esc(v.id.slice(0, 6))}</span>`;
+      return `<tbody class="visitor${known ? " named" : ""}">
         <tr class="row" tabindex="0">
           <td>${who}</td><td class="num">${v.visits}</td>
           <td>${esc(when(v.first_seen))}</td><td>${esc(when(v.last_seen))}</td>
@@ -143,32 +156,35 @@ export async function onRequestGet({ request, env }) {
   .inner { background:var(--bg); border-radius:10px; }
   .ref { max-width:22ch; overflow-wrap:anywhere; color:var(--dim); }
   .ua { font-size:.75rem; margin:.4rem 0 0; }
+  .net { display:block; font-size:.72rem; color:var(--dim); margin-top:.15rem; }
+  .anon { font-weight:500; color:#d8d7e8; }
   input, button { font:inherit; border-radius:9999px; border:1.5px solid var(--hi); background:none; color:var(--fg); padding:.35rem .8rem; }
   button { color:var(--hi); cursor:pointer; } button:hover { background:var(--hi); color:var(--bg); }
-  #link { color:var(--hi); overflow-wrap:anywhere; }
+  .link { color:var(--hi); overflow-wrap:anywhere; }
   label { color:var(--dim); }
   body.only-named tbody.visitor:not(.named) { display:none; }
 </style></head><body>
 <h1>visitors</h1>
 <div class="cards">
   <div><strong>${visitors.length}</strong><span>visitors</span></div>
-  <div><strong>${named}</strong><span>from tracked links</span></div>
+  <div><strong>${companies}</strong><span>from a company network</span></div>
   <div><strong>${totalVisits}</strong><span>visits</span></div>
   <div><strong>${esc(dur(totalVisits ? totalMs / totalVisits : 0))}</strong><span>avg visit length</span></div>
 </div>
 
 <div class="panel">
-  <p style="margin-top:0">make a tracked link: whoever opens it shows up here under that name.</p>
-  <input id="name" placeholder="e.g. jane-shopify" maxlength="60">
-  <select id="page" style="font:inherit;border-radius:9999px;padding:.35rem .6rem;background:none;color:inherit;border:1.5px solid var(--hi)">
-    <option value="/projects">/projects</option><option value="/">/ (home)</option>
-  </select>
-  <button id="copy" type="button">copy link</button>
-  <p id="link"></p>
+  <p style="margin-top:0">your link, same for everyone. Visitors on a company network show up as "Person from &lt;company&gt;"; anyone on home wifi or mobile data shows as "Person from &lt;city&gt;".</p>
+  <span id="main" class="link"></span> <button id="copyMain" type="button">copy</button>
+  <details style="margin-top:.75rem"><summary style="cursor:pointer;color:var(--dim)">optional: name a specific person</summary>
+    <p>whoever opens this link shows up under the name you type, instead of their company.</p>
+    <input id="name" placeholder="e.g. jane-shopify" maxlength="60">
+    <button id="copy" type="button">copy named link</button>
+    <p id="link" class="link"></p>
+  </details>
 </div>
 
 <div class="panel">
-  <label><input type="checkbox" id="onlyNamed" style="padding:0"> only show tracked-link visitors</label>
+  <label><input type="checkbox" id="onlyNamed" style="padding:0"> only show company networks and named links</label>
   <table>
     <thead><tr><th>user</th><th class="num">visits</th><th>first visited</th><th>last visited</th><th>location</th><th class="num">total time</th><th class="num">avg visit</th></tr></thead>
     ${rows || '<tbody><tr><td colspan="7">no visitors yet</td></tr></tbody>'}
@@ -184,17 +200,21 @@ export async function onRequestGet({ request, env }) {
     r.addEventListener("keydown", (e) => { if (e.key === "Enter") toggle(); });
   });
   document.getElementById("onlyNamed").addEventListener("change", (e) => document.body.classList.toggle("only-named", e.target.checked));
-  const name = document.getElementById("name"), page = document.getElementById("page"), out = document.getElementById("link");
+  const mainUrl = location.origin + "/projects";
+  const main = document.getElementById("main");
+  main.textContent = mainUrl;
+  const copy = async (url, el) => {
+    try { await navigator.clipboard.writeText(url); el.textContent = url + "  ✓ copied"; } catch (e) {}
+  };
+  document.getElementById("copyMain").addEventListener("click", () => copy(mainUrl, main));
+  const name = document.getElementById("name"), out = document.getElementById("link");
   const make = () => {
     const slug = name.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    out.textContent = slug ? location.origin + page.value + "?r=" + slug : "";
+    out.textContent = slug ? mainUrl + "?r=" + slug : "";
     return out.textContent;
   };
-  name.addEventListener("input", make); page.addEventListener("change", make);
-  document.getElementById("copy").addEventListener("click", async () => {
-    const url = make(); if (!url) return;
-    try { await navigator.clipboard.writeText(url); out.textContent = url + "  ✓ copied"; } catch (e) {}
-  });
+  name.addEventListener("input", make);
+  document.getElementById("copy").addEventListener("click", () => { const url = make(); if (url) copy(url, out); });
 </script>
 </body></html>`;
 

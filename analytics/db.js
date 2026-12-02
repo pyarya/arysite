@@ -8,6 +8,7 @@ const SCHEMA = [
     first_seen TEXT NOT NULL,
     last_seen TEXT NOT NULL,
     city TEXT, region TEXT, country TEXT,
+    org TEXT,
     user_agent TEXT
   )`,
   `CREATE TABLE IF NOT EXISTS visits (
@@ -26,9 +27,18 @@ const SCHEMA = [
 
 let ready = null;
 
+async function migrate(db) {
+  await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  // older databases: add the network-organization column if it's missing
+  const { results } = await db.prepare("PRAGMA table_info(visitors)").all();
+  if (!results.some((c) => c.name === "org")) {
+    await db.prepare("ALTER TABLE visitors ADD COLUMN org TEXT").run();
+  }
+}
+
 export function ensureSchema(db) {
   if (!ready) {
-    ready = db.batch(SCHEMA.map((s) => db.prepare(s))).catch((e) => {
+    ready = migrate(db).catch((e) => {
       ready = null;
       throw e;
     });

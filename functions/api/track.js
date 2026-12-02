@@ -34,6 +34,7 @@ export async function onRequestPost({ request, env }) {
   const city = cf.city || null;
   const region = cf.region || null;
   const country = cf.country || null;
+  const org = clip(cf.asOrganization, 120) || null; // who owns the visitor's network, e.g. a company or ISP
   const now = new Date().toISOString();
 
   const db = env.DB;
@@ -42,17 +43,18 @@ export async function onRequestPost({ request, env }) {
   const stmts = [
     db
       .prepare(
-        `INSERT INTO visitors (id, label, first_seen, last_seen, city, region, country, user_agent)
-         VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7)
+        `INSERT INTO visitors (id, label, first_seen, last_seen, city, region, country, user_agent, org)
+         VALUES (?1, ?2, ?3, ?3, ?4, ?5, ?6, ?7, ?8)
          ON CONFLICT(id) DO UPDATE SET
            label = COALESCE(?2, visitors.label),
            last_seen = ?3,
            city = COALESCE(?4, visitors.city),
            region = COALESCE(?5, visitors.region),
            country = COALESCE(?6, visitors.country),
-           user_agent = ?7`,
+           user_agent = ?7,
+           org = COALESCE(?8, visitors.org)`,
       )
-      .bind(vid, label, now, city, region, country, clip(ua, 300)),
+      .bind(vid, label, now, city, region, country, clip(ua, 300), org),
     db
       .prepare(
         `INSERT INTO visits (id, visitor_id, label, started_at, last_seen, duration_ms, pages, referrer, city, region, country)
