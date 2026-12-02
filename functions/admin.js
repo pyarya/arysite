@@ -1,4 +1,5 @@
-// GET /admin — password-protected visitor dashboard (HTTP basic auth, any username).
+// /admin — visitor dashboard behind a login form.
+// GET shows the login page or the dashboard; POST logs in or out. Sessions are a signed, HttpOnly cookie.
 import { ensureSchema } from "../analytics/db.js";
 
 const TZ_DEFAULT = "America/Edmonton";
@@ -35,17 +36,94 @@ function safeEqual(a, b) {
   return diff === 0;
 }
 
-function authorized(request, password) {
-  const h = request.headers.get("authorization") || "";
-  if (!h.startsWith("Basic ")) return false;
-  let decoded = "";
-  try {
-    decoded = atob(h.slice(6));
-  } catch {
-    return false;
-  }
-  const pass = decoded.slice(decoded.indexOf(":") + 1);
-  return safeEqual(pass, password);
+const COOKIE = "aa_admin";
+const SESSION_DAYS = 7;
+
+async function sign(password, value) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const mac = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`aa-admin:${value}`));
+  return btoa(String.fromCharCode(...new Uint8Array(mac))).replace(/[+/=]/g, (c) => ({ "+": "-", "/": "_", "=": "" })[c]);
+}
+
+// Cookie value is "<expiry ms>.<hmac>". It's keyed on the password, so changing the password logs everyone out.
+async function makeSession(password) {
+  const exp = Date.now() + SESSION_DAYS * 864e5;
+  return `${exp}.${await sign(password, exp)}`;
+}
+
+async function validSession(request, password) {
+  const cookie = request.headers.get("cookie") || "";
+  const m = cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
+  if (!m) return false;
+  const [exp, mac] = m[1].split(".");
+  if (!exp || !mac || !(Number(exp) > Date.now())) return false;
+  return safeEqual(mac, await sign(password, exp));
+}
+
+const cookieHeader = (value, maxAge) =>
+  `${COOKIE}=${value}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+
+const BASE_CSS = `
+  :root { --bg:#1c2127; --shade:#171a20; --fg:#f5f5f5; --dim:#9a99b0; --hi:#ffabff; }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:1200px; padding:1.5rem 1rem; background:var(--bg); color:var(--fg);
+         font-family:"Source Code Pro", ui-monospace, monospace; font-size:14px; }
+  h1 { margin:0 0 1rem; color:var(--hi); }
+  .cards { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+  .cards div { background:var(--shade); border-radius:14px; padding:.6rem 1rem; min-width:9rem; }
+  .cards strong { display:block; font-size:1.4rem; color:var(--hi); }
+  .cards span, .anon, .ua, th { color:var(--dim); }
+  .panel { background:var(--shade); border-radius:18px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; }
+  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid #72718a44; vertical-align:top; }
+  th { font-weight:500; white-space:nowrap; }
+  .num { text-align:right; white-space:nowrap; }
+  tr.row { cursor:pointer; } tr.row:hover, tr.row:focus { background:#ffffff0a; outline:none; }
+  .inner { background:var(--bg); border-radius:10px; }
+  .ref { max-width:22ch; overflow-wrap:anywhere; color:var(--dim); }
+  .ua { font-size:.75rem; margin:.4rem 0 0; }
+  .net { display:block; font-size:.72rem; color:var(--dim); margin-top:.15rem; }
+  .anon { font-weight:500; color:#d8d7e8; }
+  input, button { font:inherit; border-radius:9999px; border:1.5px solid var(--hi); background:none; color:var(--fg); padding:.35rem .8rem; }
+  button { color:var(--hi); cursor:pointer; } button:hover { background:var(--hi); color:var(--bg); }
+  .link { color:var(--hi); overflow-wrap:anywhere; }
+  label { color:var(--dim); }
+  body.only-named tbody.visitor:not(.named) { display:none; }
+  .top { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
+  .top h1 { margin:0; }
+  .top nav { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+  .top nav a { color:var(--dim); text-decoration:none; border-radius:9999px; padding:.35rem .8rem; }
+  .top nav a:hover { color:var(--hi); }
+  .top form { margin:0; }
+  .login { max-width:22rem; margin:12vh auto 0; text-align:center; }
+  .login h1 { margin-bottom:.25rem; }
+  .login p { color:var(--dim); margin:0 0 1.25rem; }
+  .login form { display:flex; flex-direction:column; gap:.6rem; }
+  .login input { padding:.6rem 1rem; text-align:center; }
+  .login input:focus { outline:2px solid var(--hi); outline-offset:2px; }
+  .login button { padding:.55rem 1rem; }
+  .err { color:#eb475d !important; }
+  .back { display:inline-block; margin-top:1.5rem; color:var(--dim); text-decoration:none; }
+  .back:hover { color:var(--hi); }
+`;
+
+function loginPage(error = "") {
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<meta name="robots" content="noindex"><title>log in · analytics</title>
+<style>${BASE_CSS}</style></head><body>
+<main class="login">
+  <h1>visitors</h1>
+  <p>${error ? `<span class="err">${esc(error)}</span>` : "enter your password to see who's been visiting."}</p>
+  <form method="post" action="/admin">
+    <input type="hidden" name="action" value="login">
+    <input type="password" name="password" placeholder="password" autocomplete="current-password" autofocus required aria-label="password">
+    <button type="submit">log in</button>
+  </form>
+  <a class="back" href="/">← back to the website</a>
+</main>
+<script>try { localStorage.setItem("aa_notrack", "1"); } catch (e) {}</script>
+</body></html>`;
 }
 
 const HEADERS = {
@@ -59,11 +137,8 @@ export async function onRequestGet({ request, env }) {
   if (!env.ADMIN_PASSWORD) {
     return new Response("Set the ADMIN_PASSWORD secret in Cloudflare Pages to enable /admin.", { status: 503 });
   }
-  if (!authorized(request, env.ADMIN_PASSWORD)) {
-    return new Response("auth required", {
-      status: 401,
-      headers: { "www-authenticate": 'Basic realm="arysite analytics", charset="UTF-8"', "cache-control": "no-store" },
-    });
+  if (!(await validSession(request, env.ADMIN_PASSWORD))) {
+    return new Response(loginPage(), { headers: HEADERS });
   }
   if (!env.DB) {
     return new Response("Bind a D1 database named DB to this Pages project to enable analytics.", { status: 503 });
@@ -138,33 +213,16 @@ export async function onRequestGet({ request, env }) {
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="robots" content="noindex"><title>visitors · analytics</title>
 <style>
-  :root { --bg:#1c2127; --shade:#171a20; --fg:#f5f5f5; --dim:#9a99b0; --hi:#ffabff; }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:1200px; padding:1.5rem 1rem; background:var(--bg); color:var(--fg);
-         font-family:"Source Code Pro", ui-monospace, monospace; font-size:14px; }
-  h1 { margin:0 0 1rem; color:var(--hi); }
-  .cards { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
-  .cards div { background:var(--shade); border-radius:14px; padding:.6rem 1rem; min-width:9rem; }
-  .cards strong { display:block; font-size:1.4rem; color:var(--hi); }
-  .cards span, .anon, .ua, th { color:var(--dim); }
-  .panel { background:var(--shade); border-radius:18px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
-  table { border-collapse:collapse; width:100%; }
-  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid #72718a44; vertical-align:top; }
-  th { font-weight:500; white-space:nowrap; }
-  .num { text-align:right; white-space:nowrap; }
-  tr.row { cursor:pointer; } tr.row:hover, tr.row:focus { background:#ffffff0a; outline:none; }
-  .inner { background:var(--bg); border-radius:10px; }
-  .ref { max-width:22ch; overflow-wrap:anywhere; color:var(--dim); }
-  .ua { font-size:.75rem; margin:.4rem 0 0; }
-  .net { display:block; font-size:.72rem; color:var(--dim); margin-top:.15rem; }
-  .anon { font-weight:500; color:#d8d7e8; }
-  input, button { font:inherit; border-radius:9999px; border:1.5px solid var(--hi); background:none; color:var(--fg); padding:.35rem .8rem; }
-  button { color:var(--hi); cursor:pointer; } button:hover { background:var(--hi); color:var(--bg); }
-  .link { color:var(--hi); overflow-wrap:anywhere; }
-  label { color:var(--dim); }
-  body.only-named tbody.visitor:not(.named) { display:none; }
+${BASE_CSS}
 </style></head><body>
-<h1>visitors</h1>
+<header class="top">
+  <h1>visitors</h1>
+  <nav>
+    <a href="/">← website</a>
+    <a href="/projects">projects</a>
+    <form method="post" action="/admin"><input type="hidden" name="action" value="logout"><button type="submit">log out</button></form>
+  </nav>
+</header>
 <div class="cards">
   <div><strong>${visitors.length}</strong><span>visitors</span></div>
   <div><strong>${companies}</strong><span>from a company network</span></div>
@@ -219,4 +277,31 @@ export async function onRequestGet({ request, env }) {
 </body></html>`;
 
   return new Response(html, { headers: HEADERS });
+}
+
+export async function onRequestPost({ request, env }) {
+  if (!env.ADMIN_PASSWORD) {
+    return new Response("Set the ADMIN_PASSWORD secret in Cloudflare Pages to enable /admin.", { status: 503 });
+  }
+  let form;
+  try {
+    form = await request.formData();
+  } catch {
+    return new Response(loginPage(), { status: 400, headers: HEADERS });
+  }
+
+  if (form.get("action") === "logout") {
+    return new Response(null, { status: 303, headers: { location: "/admin", "set-cookie": cookieHeader("", 0), "cache-control": "no-store" } });
+  }
+
+  const password = String(form.get("password") || "");
+  if (!safeEqual(password, env.ADMIN_PASSWORD)) {
+    await new Promise((r) => setTimeout(r, 750)); // slow down guessing
+    return new Response(loginPage("wrong password, try again."), { status: 401, headers: HEADERS });
+  }
+  const session = await makeSession(env.ADMIN_PASSWORD);
+  return new Response(null, {
+    status: 303,
+    headers: { location: "/admin", "set-cookie": cookieHeader(session, SESSION_DAYS * 86400), "cache-control": "no-store" },
+  });
 }
