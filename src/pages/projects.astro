@@ -13,6 +13,8 @@ const at = (i: number) => projects[(i + total) % total];
 
 <BaseLayout PageTitle="projects">
   <Window title="Projects">
+    <div class="intro98">
+    <div>
     <div class="big">Aryan Aryal</div>
     <div class="prose">
       <p style="max-width: 76ch">
@@ -21,6 +23,7 @@ const at = (i: number) => projects[(i + total) % total];
         love for hardware. I've also interned in construction robotics, scientific instrumentation and most recently at
         SEAMOR, so most of what I build ends up underwater one way or another.
       </p>
+    </div>
     </div>
     <div class="groups">
       <fieldset>
@@ -40,6 +43,7 @@ const at = (i: number) => projects[(i + total) % total];
           <button type="button" aria-pressed="false" data-view="details">Details</button>
         </div>
       </fieldset>
+    </div>
     </div>
     <div class="status-bar" slot="status">
       <p class="status-bar-field" data-count>{total} of {total} items</p>
