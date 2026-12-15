@@ -1,7 +1,8 @@
 ---
-import { Image } from 'astro:assets';
+import { Image, getImage } from 'astro:assets';
 const { piece } = Astro.props;
-
+// grid gets small responsive copies; the viewer loads the full-size AVIF only when a piece is opened
+const full = await getImage({ src: piece.data.image, format: 'avif' });
 ---
 <div
   class="art-card"
@@ -10,5 +11,5 @@ const { piece } = Astro.props;
   data-id={piece.data.id}
   data-date={piece.data.date.toISOString().slice(0,10)}
 >
-  <Image src={piece.data.image} format="avif" alt={piece.data.alt ?? ''} />
+  <Image src={piece.data.image} format="avif" alt={piece.data.alt ?? ''} widths={[400, 800, 1200]} sizes="(max-width: 500px) 95vw, (max-width: 1100px) 48vw, 390px" data-full={full.src} />
 </div>

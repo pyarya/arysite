@@ -2,7 +2,7 @@
 @font-face{font-family:"MagazineLetter";src:url(/fonts/magazine-letter/magazine.woff2) format("woff2"),url(/fonts/magazine-letter/magazine.woff) format("woff");font-display:swap}
 /* the name font from the original site, kept for the home and art headings */
 .mag{font-family:"MagazineLetter",sans-serif;font-weight:normal;font-size:64px;line-height:1.05;margin:4px 0 12px;-webkit-font-smoothing:auto}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#3a6fd0 url(/images/clouds.jpg) center/cover fixed;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#3a6fd0 url(/images/clouds.jpg) center/cover fixed;background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"),url(/images/clouds.jpg) type("image/jpeg"));color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
 a{color:#00e}
 a:visited{color:#551a8b}
 

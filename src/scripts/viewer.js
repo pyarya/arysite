@@ -7,7 +7,7 @@ document.addEventListener('astro:page-load', () => {
     document.querySelectorAll('.art-card img').forEach((img) => {
       img.addEventListener('click', () => {
         const card = img.closest('.art-card');
-        viewerImg.src = img.src;
+        viewerImg.src = img.dataset.full || img.currentSrc;
         viewerImg.alt = img.alt;
         const desc = card.dataset.description || '';
         // a small 98.css window: the piece's id in the title bar, date and description in the body
