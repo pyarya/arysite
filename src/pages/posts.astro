@@ -24,7 +24,7 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
         <tbody>
           {posts.map((post) => (
             <tr class="post-row" data-tags={post.data.tags.join(",")}>
-              <td><a href={`/posts/${post.slug}/`}>{post.data.title}</a></td>
+              <td><a href={`/posts/${post.id}/`}>{post.data.title}</a></td>
               <td>{post.data.pubDate.toISOString().slice(0, 10)}</td>
               <td class="hide-sm">{post.data.tags.join(", ")}</td>
             </tr>
