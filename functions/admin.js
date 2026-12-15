@@ -15,12 +15,14 @@ const isCompany = (org) => !!org && !ISP.test(org);
 // Automated clients that still announce themselves somewhere in the user agent:
 const BOT_UA = /bot|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|python|curl|wget|go-http|okhttp|java\/|axios|node-fetch|scrapy|httpclient|libwww|preview|monitor|scan/i;
 // Cloud and hosting networks: scrapers and scanners live here, people rarely browse from them.
-// (Akamai, Cloudflare and Fastly are left out: iCloud Private Relay and WARP users exit through them.)
-const HOSTING = /amazon|aws|google cloud|google llc|microsoft|azure|digitalocean|ovh|hetzner|linode|oracle|alibaba|tencent|huawei cloud|scaleway|contabo|leaseweb|vultr|choopa|hostinger|ionos|hostwinds|colocrossing|psychz|quadranet|servers\.com|hosting|data ?cent(er|re)|\bserver/i;
+// (Akamai, Cloudflare and Fastly are left out: iCloud Private Relay and WARP users exit through them.
+// Amazon, Google, Microsoft, Oracle, Alibaba and Tencent too: their office networks share a name with their clouds.)
+const HOSTING = /\baws\b|google cloud|azure|digitalocean|ovh|hetzner|linode|huawei cloud|scaleway|contabo|leaseweb|vultr|choopa|hostinger|ionos|hostwinds|colocrossing|psychz|quadranet|servers\.com|hosting|data ?cent(er|re)|\bserver/i;
 
 function botReason(v) {
-  if (v.label) return ""; // a named link was opened by a person you sent it to
+  // checked before the label: email link scanners open named links too
   if (BOT_UA.test(v.user_agent || "")) return "automated user agent";
+  if (v.label) return ""; // a named link was opened by a person you sent it to
   if (v.org && HOSTING.test(v.org)) return `hosting network (${v.org})`;
   if (v.visits > 0 && v.total_ms === 0) return "never stayed on a page (0s every visit)";
   return "";
