@@ -1,0 +1,17 @@
+---
+// A 98.css window. `close` makes the title-bar Close button go to that URL.
+const { title, close, class: cls = "", bodyClass = "page-body", ...rest } = Astro.props;
+---
+
+<section class={`window ${cls}`} {...rest}>
+  <div class="title-bar">
+    <div class="title-bar-text"><img src="/images/misc/icon.png" alt="" />{title}</div>
+    {close && (
+      <div class="title-bar-controls">
+        <button type="button" aria-label="Close" data-href={close} onclick="location.href=this.dataset.href"></button>
+      </div>
+    )}
+  </div>
+  <div class={`window-body ${bodyClass}`}><slot /></div>
+  <slot name="status" />
+</section>

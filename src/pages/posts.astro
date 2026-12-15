@@ -1,46 +1,37 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BlogPost from '../components/BlogPost.astro';
-import Cards from '../components/Cards.astro';
-import '../styles/posts.css';
+import Window from '../components/Window.astro';
 
-const posts = await getCollection("posts");
-const visiblePosts = posts.filter((post) => !post.data.draft);
-
-const sorted = visiblePosts.sort((a, b) => {
-    return new Date(b.data.pubDate).getTime() - new Date(a.data.pubDate).getTime();
-});
-
-const allTags = Array.from(new Set(sorted.flatMap(post => post.data.tags)));
-const PageTitle = "PoStS";
+const posts = (await getCollection("posts"))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
 ---
-<BaseLayout PageTitle = {PageTitle}>
-    <p style="text-align: center;" transition:animate="fade">A collection of some things I've written down, mostly rambling, random projects, and tutorials</p>
-        <div class="filter-container">
-            {allTags.map(tag => (
-                <button class="tag-filter" data-tag={tag}>{tag}</button>
-            ))}
-        </div>
-        <div class="projects-container content-grid">
-        {sorted.map((post) => (
-            <Cards
-                url={`/posts/${post.slug}/`}
-                title={post.data.title}
-                description={post.data.description}
-                date={post.data.pubDate.toString().slice(0,15)}
-                tags={post.data.tags}
-                image={post.data.image}
-                />))}
-        </div>
-        <script src="../scripts/tagfilter.js"></script>
+
+<BaseLayout PageTitle="posts">
+  <Window title="Posts" close="/">
+    <div class="prose"><p>A collection of some things I've written down, mostly rambling, random projects, and tutorials.</p></div>
+    <fieldset>
+      <legend>Filter</legend>
+      <div class="groups" style="margin: 0">
+        {allTags.map((tag) => <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">{tag}</button>)}
+      </div>
+    </fieldset>
+    <div class="sunken-panel list98" style="height: auto; width: 100%; margin-top: 10px">
+      <table style="width: 100%">
+        <thead><tr><th>Name</th><th>Date</th><th class="hide-sm">Tags</th></tr></thead>
+        <tbody>
+          {posts.map((post) => (
+            <tr class="post-row" data-tags={post.data.tags.join(",")}>
+              <td><a href={`/posts/${post.slug}/`}>{post.data.title}</a></td>
+              <td>{post.data.pubDate.toISOString().slice(0, 10)}</td>
+              <td class="hide-sm">{post.data.tags.join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </Window>
+  <script src="../scripts/tagfilter.js"></script>
 </BaseLayout>
-
-<style>
-
-    @media (max-width: 725px){
-        .projects-container {
-            justify-content: center;
-        }
-    }
-</style>

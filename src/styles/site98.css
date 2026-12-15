@@ -1,0 +1,108 @@
+/* Site layer on top of 98.css (MIT, Jordan Scales). Ported from the "D v3 · 98.css" mockup. */
+body{margin:0;min-height:100vh;background:#008080;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
+a{color:#00e}
+a:visited{color:#551a8b}
+
+/* taskbar */
+.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:30px;padding:2px 3px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
+.tbtn{display:inline-flex;flex:none;align-items:center;gap:6px;height:24px;padding:0 10px;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
+.tbtn:visited{color:#222}
+.tbtn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
+.tbtn:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey}
+.tbtn.start{font-weight:bold;padding:0 8px 0 4px}
+.tbtn.start img{width:18px;height:18px;image-rendering:pixelated}
+.tbtn[aria-current=page]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px}
+.tsep{flex:none;width:2px;height:22px;margin:0 3px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
+
+/* page frame */
+.wrap98{max-width:1040px;margin:0 auto;padding:26px 22px 40px}
+.wrap98>*+*{margin-top:22px}
+.title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.title-bar-text img{width:14px;height:14px;image-rendering:pixelated;vertical-align:-3px;margin-right:4px}
+.page-body{margin:10px 12px 12px}
+.big{font-weight:bold;font-size:22px;line-height:1.1;margin:4px 0 8px}
+.status-bar-field{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px;text-shadow:1px 1px #222}
+
+/* readable prose (summaries, write-ups, posts) */
+.prose{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:12.5px;line-height:1.5;-webkit-font-smoothing:auto;color:#000}
+.prose p{margin:0 0 8px}
+.prose ul,.prose ol{margin:0 0 6px;padding-left:20px}
+.prose li{margin-bottom:3px}
+.prose img{max-width:100%;height:auto}
+.post h1,.post h2,.post h3,.post h4{font-family:"Pixelated MS Sans Serif",Arial;-webkit-font-smoothing:none;margin:16px 0 6px}
+.post h1{font-size:18px}
+.post h2{font-size:15px}
+.post h3,.post h4{font-size:12px}
+.post pre{padding:8px;overflow-x:auto;background:#fff!important;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;font-size:12px}
+.post code{font-family:Consolas,"Courier New",monospace}
+.post blockquote{margin:6px 0;padding:6px 10px;background:#ffffe1;border:1px solid #000}
+.post table{border-collapse:collapse}
+.post th,.post td{border:1px solid grey;padding:2px 6px}
+
+/* group boxes */
+.groups{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
+.groups fieldset{margin:0}
+.groups .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+
+/* project grid */
+.grid98{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid98[hidden]{display:none}
+.card98{display:flex;flex-direction:column}
+.card98[hidden]{display:none}
+.card98 .window-body{flex:1;display:flex;flex-direction:column;margin:8px}
+.sunk{display:block;position:relative;width:100%;padding:2px;box-sizing:border-box;background:#fff;border:0;cursor:pointer;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;min-width:0;min-height:0}
+.sunk:active{box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+.sunk:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.sunk .ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden}
+.sunk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sunk .alt{opacity:0}
+.sunk:hover .alt,.sunk:focus-visible .alt{opacity:1}
+.hint{margin:4px 0 8px;color:#444}
+.card98 .act{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
+.list98 tr[data-open]{cursor:pointer}
+.list98 tr[data-open]:hover>*{background:navy;color:#fff}
+.list98 a{color:inherit}
+
+/* case-study dialog */
+dialog.dlg98{margin:auto;width:min(900px,calc(100% - 40px));max-width:none;max-height:calc(100vh - 40px);padding:0;border:0;color:#222}
+dialog.dlg98[open]{display:flex;flex-direction:column}
+dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
+.dlg98 .title-bar{flex:none}
+.dlg98 .scroll{overflow-y:auto;margin:8px;flex:1;min-height:0}
+.vp98{display:block;width:100%;padding:2px;box-sizing:border-box;background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
+.vp98>div{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
+.vp98 img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.vp98 img[hidden]{display:none}
+.vctl98{display:flex;align-items:center;gap:8px;margin:8px 0}
+.vctl98 .cap{flex:1;text-align:center}
+.thumbs98{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px}
+.thumbs98 button{flex:none;min-width:0;padding:4px;height:auto;display:flex;flex-direction:column;align-items:center;gap:3px;color:#222;text-shadow:none}
+.thumbs98 img{width:72px;height:54px;object-fit:cover;display:block}
+.thumbs98 button.on{text-shadow:none}
+.thumbs98 button.on span{background:navy;color:#fff;padding:0 3px}
+.specs98{margin:10px 0 0}
+.specs98 .sunken-panel{height:auto}
+.specs98 table{width:100%}
+.parts98{margin:8px 0 0}
+.tabs98{margin-top:12px}
+.tabs98 menu{margin-bottom:0;flex-wrap:wrap}
+.tabs98 .window[role=tabpanel]{padding:12px 14px}
+.tabs98 h4{font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;font-weight:bold;margin:0 0 4px;-webkit-font-smoothing:none}
+.tabs98 .sec{margin-bottom:12px}
+.tabs98 .sec:last-child{margin-bottom:0}
+.tabs98 .sunken-panel{margin:6px 0;height:auto}
+.tabs98 .sunken-panel table{width:100%}
+.quote98{margin:6px 0 0;padding:6px 10px;background:#ffffe1;border:1px solid #000;font-style:italic}
+.dnav98{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+
+/* footer */
+.foot98 .window-body{text-align:center;margin:10px}
+
+@media (max-width:720px){
+.wrap98{padding:14px 10px 30px}
+.grid98{grid-template-columns:1fr}
+.taskbar{overflow-x:auto}
+dialog.dlg98{width:100%;height:100%;max-height:none;margin:0}
+.hide-sm{display:none}
+}

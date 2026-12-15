@@ -9,7 +9,7 @@ export default defineConfig({
     extendDefaultPlugins: true,
     remarkPlugins: [html],
     shikiConfig: {
-      theme: 'dracula',
+      theme: 'github-light',
       wrap: true
     }
   },

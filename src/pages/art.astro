@@ -2,34 +2,25 @@
 import '../styles/art-grid.css';
 import '../styles/viewer.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
 import { getCollection } from 'astro:content';
 import ArtCard from '../components/ArtCard.astro';
 import { Masonry } from 'astro-masonry';
 const pieces = await getCollection('media');
-const sorted = pieces.sort((a,b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
-
-const PageTitle = "art!";
-
+const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
-<BaseLayout PageTitle={PageTitle} FancyTitle={true} >
-  <p transition:animate="fade" style="padding-left: 1.5rem; text-align: center;">my art and photos</p>
-    <Masonry
-      breakpointCols={{
-        default:3,
-        1100:2,
-        500:1,
-      }}
-      class="art-grid"
-      >
-      {sorted.map((piece) => (
-          <ArtCard piece={piece} />
-      ))}
+<BaseLayout PageTitle="art!">
+  <Window title="Art" close="/">
+    <div class="prose"><p>My art and photos.</p></div>
+    <Masonry breakpointCols={{ default: 3, 1100: 2, 500: 1 }} class="art-grid">
+      {sorted.map((piece) => <ArtCard piece={piece} />)}
     </Masonry>
-    <div id="viewer" class="image-viewer">
-      <span class="close">&times;</span>
-      <img id="viewer-img" alt="Full view" />
-      <div id="viewer-meta" class="metadata-box"></div>
-    </div>
-    <script src="../scripts/viewer.js"></script>
+  </Window>
+  <div id="viewer" class="image-viewer">
+    <span class="close">&times;</span>
+    <img id="viewer-img" alt="Full view" />
+    <div id="viewer-meta" class="metadata-box"></div>
+  </div>
+  <script src="../scripts/viewer.js"></script>
 </BaseLayout>

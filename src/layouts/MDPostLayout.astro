@@ -1,26 +1,16 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Window from '../components/Window.astro';
 const { frontmatter } = Astro.props;
-import '../styles/markdown.css';
 ---
 
 <BaseLayout PageTitle={frontmatter.title}>
-    <img class="mdpost" src={frontmatter.image.url} alt={frontmatter.image.alt} width="400"/>
-    <p>{frontmatter.pubDate.toString().slice(0,10)}</p>
-    <p transition:animate="slide" ><em>{frontmatter.description}</em></p>
-    <div class="prose">
-        <slot />
-        <span >
-            <style>
-                .light {
-                    color: #72718a;
-                }
-                span {
-                    color: #72718a;
-                }
-            </style>
-        [user@arysite ~]$</span>
-        <a href="javascript:history.back()">cd ..</a>
-        <hr>
-    </div>
+  <Window title={frontmatter.title} close="/posts">
+    <article class="prose post" style="max-width: 80ch">
+      <p><b>{frontmatter.pubDate.toISOString().slice(0, 10)}</b> · <em>{frontmatter.description}</em></p>
+      {frontmatter.image.url && <img src={frontmatter.image.url} alt={frontmatter.image.alt} width="400" />}
+      <slot />
+    </article>
+    <p><a href="/posts">&lt; Back to posts</a></p>
+  </Window>
 </BaseLayout>

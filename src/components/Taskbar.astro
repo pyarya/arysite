@@ -1,0 +1,22 @@
+---
+const path = Astro.url.pathname;
+const links = [
+  ["/", "Home"],
+  ["/projects", "Projects"],
+  ["/posts", "Posts"],
+  ["/art", "Art"],
+  ["/about", "Contact"],
+];
+const isCur = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<nav class="taskbar" aria-label="site">
+  <a href="/" class="tbtn start"><img src="/images/misc/icon.png" alt="" />Aryan</a>
+  <span class="tsep"></span>
+  {links.map(([href, label]) => (
+    <a href={href} class="tbtn" aria-current={isCur(href) ? "page" : undefined}>{label}</a>
+  ))}
+  <a href="/Aryan_Aryal_Resume.pdf" class="tbtn resume" target="_blank" rel="noopener">Resume.pdf</a>
+</nav>
+<script src="../scripts/resumebutton.js"></script>
+<script src="../scripts/analytics.js"></script>
