@@ -11,6 +11,21 @@ const ISP =
 
 const isCompany = (org) => !!org && !ISP.test(org);
 
+// Likely-bot heuristics, applied when the dashboard is shown (nothing is deleted, the toggle shows them again).
+// Automated clients that still announce themselves somewhere in the user agent:
+const BOT_UA = /bot|crawl|spider|slurp|headless|phantom|selenium|puppeteer|playwright|python|curl|wget|go-http|okhttp|java\/|axios|node-fetch|scrapy|httpclient|libwww|preview|monitor|scan/i;
+// Cloud and hosting networks: scrapers and scanners live here, people rarely browse from them.
+// (Akamai, Cloudflare and Fastly are left out: iCloud Private Relay and WARP users exit through them.)
+const HOSTING = /amazon|aws|google cloud|google llc|microsoft|azure|digitalocean|ovh|hetzner|linode|oracle|alibaba|tencent|huawei cloud|scaleway|contabo|leaseweb|vultr|choopa|hostinger|ionos|hostwinds|colocrossing|psychz|quadranet|servers\.com|hosting|data ?cent(er|re)|\bserver/i;
+
+function botReason(v) {
+  if (v.label) return ""; // a named link was opened by a person you sent it to
+  if (BOT_UA.test(v.user_agent || "")) return "automated user agent";
+  if (v.org && HOSTING.test(v.org)) return `hosting network (${v.org})`;
+  if (v.visits > 0 && v.total_ms === 0) return "never stayed on a page (0s every visit)";
+  return "";
+}
+
 function displayName(v) {
   if (v.label) return v.label;
   if (isCompany(v.org)) return `Person from ${v.org}`;
@@ -63,38 +78,47 @@ async function validSession(request, password) {
 const cookieHeader = (value, maxAge) =>
   `${COOKIE}=${value}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 
-const BASE_CSS = `
-  :root { --bg:#1c2127; --shade:#171a20; --fg:#f5f5f5; --dim:#9a99b0; --hi:#ffabff; }
-  * { box-sizing:border-box; }
-  body { margin:0 auto; max-width:1200px; padding:1.5rem 1rem; background:var(--bg); color:var(--fg);
-         font-family:"Source Code Pro", ui-monospace, monospace; font-size:14px; }
-  h1 { margin:0 0 1rem; color:var(--hi); }
-  .cards { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
-  .cards div { background:var(--shade); border-radius:14px; padding:.6rem 1rem; min-width:9rem; }
-  .cards strong { display:block; font-size:1.4rem; color:var(--hi); }
-  .cards span, .anon, .ua, th { color:var(--dim); }
-  .panel { background:var(--shade); border-radius:18px; padding:1rem; margin-bottom:1rem; overflow-x:auto; }
-  table { border-collapse:collapse; width:100%; }
-  th, td { text-align:left; padding:.45rem .6rem; border-bottom:1px solid #72718a44; vertical-align:top; }
-  th { font-weight:500; white-space:nowrap; }
-  .num { text-align:right; white-space:nowrap; }
-  tr.row { cursor:pointer; } tr.row:hover, tr.row:focus { background:#ffffff0a; outline:none; }
-  .inner { background:var(--bg); border-radius:10px; }
-  .ref { max-width:22ch; overflow-wrap:anywhere; color:var(--dim); }
-  .ua { font-size:.75rem; margin:.4rem 0 0; }
-  .net { display:block; font-size:.72rem; color:var(--dim); margin-top:.15rem; }
-  .anon { font-weight:500; color:#d8d7e8; }
-  input, button { font:inherit; border-radius:9999px; border:1.5px solid var(--hi); background:none; color:var(--fg); padding:.35rem .8rem; }
-  button { color:var(--hi); cursor:pointer; } button:hover { background:var(--hi); color:var(--bg); }
-  .link { color:var(--hi); overflow-wrap:anywhere; }
-  label { color:var(--dim); }
+// Dashboard look: the site's 98.css desktop (98.css itself is served from /98/).
+const DASH_CSS = `
+  body { margin:0; min-height:100vh; background:#3a6fd0 url(/images/clouds.jpg) center/cover fixed; color:#222;
+         font-family:"Pixelated MS Sans Serif",Arial; font-size:11px; }
+  .wrap { max-width:1200px; margin:0 auto; padding:22px; display:flex; flex-direction:column; gap:18px; }
+  .title-bar-text img { width:16px; height:16px; vertical-align:-4px; margin-right:4px; }
+  .window-body { margin:10px 12px 12px; }
+  .toolbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .toolbar a { text-decoration:none; }
+  .toolbar form { margin:0 0 0 auto; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .stats div { flex:1; min-width:130px; padding:8px 10px; background:#fff;
+               box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a; }
+  .stats strong { display:block; font-size:22px; line-height:1.1; }
+  .tahoma, .sunken-panel table, .link, input[type=text] { font-family:Tahoma,Verdana,"Segoe UI",sans-serif; -webkit-font-smoothing:auto; }
+  .tahoma { font-size:12.5px; line-height:1.5; }
+  fieldset p { margin:0 0 8px; }
+  .linkrow { display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .linkrow input { flex:1; min-width:220px; }
+  .linkrow input[readonly] { color:#222; }
+  details summary { cursor:pointer; margin-top:10px; }
+  .filters { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:8px; }
+  .sunken-panel { height:auto; width:100%; }
+  .sunken-panel table { width:100%; font-size:13px; }
+  .sunken-panel td, .sunken-panel th { padding:3px 6px; vertical-align:top; }
+  .num { text-align:right; }
+  tr.row { cursor:pointer; }
+  tr.row:hover > td, tr.row:focus > td { background:navy; color:#fff; outline:none; }
+  tr.row:hover .net, tr.row:hover .why, tr.row:focus .net, tr.row:focus .why { color:#ddd; }
+  .anon { font-weight:normal; }
+  .net, .ua { display:block; font-size:11.5px; color:#555; white-space:normal; }
+  .why { display:block; font-size:11.5px; color:#900; }
+  tr.sub > td { background:#f4f4f4; white-space:normal; }
+  table.inner { width:100%; font-size:12.5px; background:#fff; border-collapse:collapse; }
+  table.inner th { background:silver; }
+  table.inner td, table.inner th { border:1px solid #c8c8c8; white-space:normal; }
+  .ref { max-width:28ch; overflow-wrap:anywhere; }
+  .link { font-size:12.5px; overflow-wrap:anywhere; }
   body.only-named tbody.visitor:not(.named) { display:none; }
-  .top { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; margin-bottom:1rem; }
-  .top h1 { margin:0; }
-  .top nav { display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
-  .top nav a { color:var(--dim); text-decoration:none; border-radius:9999px; padding:.35rem .8rem; }
-  .top nav a:hover { color:var(--hi); }
-  .top form { margin:0; }
+  body:not(.show-bots) tbody.visitor.bot { display:none; }
+  .status-bar-field { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 `;
 
 // Windows 98 "Log On" dialog, matching the site (98.css is served from /98/).
@@ -190,9 +214,12 @@ export async function onRequestGet({ request, env }) {
     byVisitor.get(v.visitor_id).push(v);
   }
 
-  const totalVisits = visitors.reduce((n, v) => n + v.visits, 0);
-  const totalMs = visitors.reduce((n, v) => n + v.total_ms, 0);
-  const companies = visitors.filter((v) => v.label || isCompany(v.org)).length;
+  // the summary counts people only; likely bots are listed (behind a toggle) but not counted
+  const people = visitors.filter((v) => !botReason(v));
+  const bots = visitors.length - people.length;
+  const totalVisits = people.reduce((n, v) => n + v.visits, 0);
+  const totalMs = people.reduce((n, v) => n + v.total_ms, 0);
+  const companies = people.filter((v) => v.label || isCompany(v.org)).length;
 
   const rows = visitors
     .map((v) => {
@@ -208,9 +235,11 @@ export async function onRequestGet({ request, env }) {
         })
         .join("");
       const known = v.label || isCompany(v.org);
+      const why = botReason(v);
       const who = `<strong class="${known ? "" : "anon"}">${esc(displayName(v))}</strong>
-        <span class="net">${esc(v.org ? `network: ${v.org}` : "network: unknown")} · id ${esc(v.id.slice(0, 6))}</span>`;
-      return `<tbody class="visitor${known ? " named" : ""}">
+        <span class="net">${esc(v.org ? `network: ${v.org}` : "network: unknown")} · id ${esc(v.id.slice(0, 6))}</span>
+        ${why ? `<span class="why">likely bot: ${esc(why)}</span>` : ""}`;
+      return `<tbody class="visitor${known ? " named" : ""}${why ? " bot" : ""}">
         <tr class="row" tabindex="0">
           <td>${who}</td><td class="num">${v.visits}</td>
           <td>${esc(when(v.first_seen))}</td><td>${esc(when(v.last_seen))}</td>
@@ -230,43 +259,66 @@ export async function onRequestGet({ request, env }) {
   const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="robots" content="noindex"><title>visitors · analytics</title>
-<style>
-${BASE_CSS}
-</style></head><body>
-<header class="top">
-  <h1>visitors</h1>
-  <nav>
-    <a href="/">← website</a>
-    <a href="/projects">projects</a>
-    <form method="post" action="/admin"><input type="hidden" name="action" value="logout"><button type="submit">log out</button></form>
-  </nav>
-</header>
-<div class="cards">
-  <div><strong>${visitors.length}</strong><span>visitors</span></div>
-  <div><strong>${companies}</strong><span>from a company network</span></div>
-  <div><strong>${totalVisits}</strong><span>visits</span></div>
-  <div><strong>${esc(dur(totalVisits ? totalMs / totalVisits : 0))}</strong><span>avg visit length</span></div>
-</div>
+<link rel="icon" href="/images/misc/icon.png">
+<link rel="stylesheet" href="/98/98.css">
+<style>${DASH_CSS}</style></head><body>
+<main class="wrap">
+<section class="window">
+  <div class="title-bar">
+    <div class="title-bar-text"><img src="/images/misc/icon.png" alt="">Visitors</div>
+    <div class="title-bar-controls"><button type="button" aria-label="Close" onclick="location.href='/'"></button></div>
+  </div>
+  <div class="window-body">
+    <div class="toolbar">
+      <button type="button" onclick="location.href='/'">&lt; Website</button>
+      <button type="button" onclick="location.href='/projects'">Projects</button>
+      <form method="post" action="/admin"><input type="hidden" name="action" value="logout"><button type="submit">Log Out</button></form>
+    </div>
+    <div class="stats">
+      <div><strong>${people.length}</strong>visitors</div>
+      <div><strong>${companies}</strong>from a company network</div>
+      <div><strong>${totalVisits}</strong>visits</div>
+      <div><strong>${esc(dur(totalVisits ? totalMs / totalVisits : 0))}</strong>avg visit length</div>
+      <div><strong>${bots}</strong>likely bots (not counted)</div>
+    </div>
+  </div>
+</section>
 
-<div class="panel">
-  <p style="margin-top:0">your link, same for everyone. Visitors on a company network show up as "Person from &lt;company&gt;"; anyone on home wifi or mobile data shows as "Person from &lt;city&gt;".</p>
-  <span id="main" class="link"></span> <button id="copyMain" type="button">copy</button>
-  <details style="margin-top:.75rem"><summary style="cursor:pointer;color:var(--dim)">optional: name a specific person</summary>
-    <p>whoever opens this link shows up under the name you type, instead of their company.</p>
-    <input id="name" placeholder="e.g. jane-shopify" maxlength="60">
-    <button id="copy" type="button">copy named link</button>
-    <p id="link" class="link"></p>
-  </details>
-</div>
+<section class="window">
+  <div class="title-bar"><div class="title-bar-text">Your link</div></div>
+  <div class="window-body">
+    <p class="tahoma" style="margin-top:0">Same link for everyone. Visitors on a company network show up as "Person from &lt;company&gt;"; anyone on home wifi or mobile data shows as "Person from &lt;city&gt;".</p>
+    <div class="linkrow"><input type="text" id="main" readonly aria-label="your link"><button id="copyMain" type="button">Copy</button></div>
+    <details><summary>Optional: name a specific person</summary>
+      <p class="tahoma">Whoever opens this link shows up under the name you type, instead of their company.</p>
+      <div class="linkrow"><input type="text" id="name" placeholder="e.g. jane-shopify" maxlength="60" aria-label="name"><button id="copy" type="button">Copy named link</button></div>
+      <p id="link" class="link"></p>
+    </details>
+  </div>
+</section>
 
-<div class="panel">
-  <label><input type="checkbox" id="onlyNamed" style="padding:0"> only show company networks and named links</label>
-  <table>
-    <thead><tr><th>user</th><th class="num">visits</th><th>first visited</th><th>last visited</th><th>location</th><th class="num">total time</th><th class="num">avg visit</th></tr></thead>
-    ${rows || '<tbody><tr><td colspan="7">no visitors yet</td></tr></tbody>'}
-  </table>
-  <p class="ua">times in ${esc(tz)} · location is approximate (from IP) · click a row for each visit · your own visits from this browser are not counted</p>
-</div>
+<section class="window">
+  <div class="title-bar"><div class="title-bar-text">Visitors - Details</div></div>
+  <div class="window-body">
+    <div class="filters">
+      <span><input type="checkbox" id="onlyNamed"><label for="onlyNamed">Only company networks and named links</label></span>
+      <span><input type="checkbox" id="showBots"><label for="showBots">Show likely bots (${bots})</label></span>
+    </div>
+    <div class="sunken-panel">
+      <table>
+        <thead><tr><th>User</th><th class="num">Visits</th><th>First visited</th><th>Last visited</th><th>Location</th><th class="num">Total time</th><th class="num">Avg visit</th></tr></thead>
+        ${rows || '<tbody><tr><td colspan="7">no visitors yet</td></tr></tbody>'}
+      </table>
+    </div>
+  </div>
+  <div class="status-bar">
+    <p class="status-bar-field">Times in ${esc(tz)}</p>
+    <p class="status-bar-field">Location is approximate (from IP)</p>
+    <p class="status-bar-field">Click a row for each visit</p>
+    <p class="status-bar-field">Your own visits from this browser are not counted</p>
+  </div>
+</section>
+</main>
 
 <script>
   try { localStorage.setItem("aa_notrack", "1"); } catch (e) {}
@@ -276,21 +328,23 @@ ${BASE_CSS}
     r.addEventListener("keydown", (e) => { if (e.key === "Enter") toggle(); });
   });
   document.getElementById("onlyNamed").addEventListener("change", (e) => document.body.classList.toggle("only-named", e.target.checked));
+  document.getElementById("showBots").addEventListener("change", (e) => document.body.classList.toggle("show-bots", e.target.checked));
   const mainUrl = location.origin + "/projects";
   const main = document.getElementById("main");
-  main.textContent = mainUrl;
-  const copy = async (url, el) => {
-    try { await navigator.clipboard.writeText(url); el.textContent = url + "  ✓ copied"; } catch (e) {}
+  main.value = mainUrl;
+  const copy = async (url, btn) => {
+    try { await navigator.clipboard.writeText(url); const t = btn.textContent; btn.textContent = "Copied!"; setTimeout(() => (btn.textContent = t), 1500); } catch (e) {}
   };
-  document.getElementById("copyMain").addEventListener("click", () => copy(mainUrl, main));
-  const name = document.getElementById("name"), out = document.getElementById("link");
+  const copyMain = document.getElementById("copyMain");
+  copyMain.addEventListener("click", () => copy(mainUrl, copyMain));
+  const name = document.getElementById("name"), out = document.getElementById("link"), copyNamed = document.getElementById("copy");
   const make = () => {
     const slug = name.value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     out.textContent = slug ? mainUrl + "?r=" + slug : "";
     return out.textContent;
   };
   name.addEventListener("input", make);
-  document.getElementById("copy").addEventListener("click", () => { const url = make(); if (url) copy(url, out); });
+  copyNamed.addEventListener("click", () => { const url = make(); if (url) copy(url, copyNamed); });
 </script>
 </body></html>`;
 
