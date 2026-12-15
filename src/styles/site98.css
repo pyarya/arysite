@@ -70,8 +70,11 @@ button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px 
 .list98 tr[data-open]:hover>*{background:navy;color:#fff}
 .list98 a{color:inherit}
 
+/* Firefox ignores 98.css's ::-webkit-scrollbar rules; closest native look is grey colours */
+@supports not selector(::-webkit-scrollbar){*{scrollbar-color:#dfdfdf silver}}
+
 /* case-study dialog */
-dialog.dlg98{margin:auto;width:min(900px,calc(100% - 40px));max-width:none;max-height:calc(100vh - 40px);padding:0;border:0;color:#222}
+dialog.dlg98{margin:auto;width:min(900px,calc(100% - 40px));max-width:none;max-height:calc(100vh - 40px);padding:3px;border:0;color:#222}
 dialog.dlg98[open]{display:flex;flex-direction:column}
 dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .dlg98 .title-bar{flex:none}
