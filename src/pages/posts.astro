@@ -18,7 +18,7 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
         {allTags.map((tag) => <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">{tag}</button>)}
       </div>
     </fieldset>
-    <div class="sunken-panel list98 posts98" style="height: auto; width: 100%; margin-top: 10px">
+    <div class="sunken-panel list98 table98" style="height: auto; width: 100%; margin-top: 10px">
       <table style="width: 100%">
         <thead><tr><th>Name</th><th>Date</th><th class="hide-sm">Tags</th></tr></thead>
         <tbody>

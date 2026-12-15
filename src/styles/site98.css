@@ -110,10 +110,10 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .hero98 .prose{font-size:14px;max-width:52ch;margin:0 auto}
 
 
-/* posts list */
-.posts98 table{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:13.5px;-webkit-font-smoothing:auto}
-.posts98 td,.posts98 th{padding:3px 6px}
-.posts98 th{font-size:12.5px}
+/* list tables (posts, project details) */
+.table98 table{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:13.5px;-webkit-font-smoothing:auto}
+.table98 td,.table98 th{padding:3px 6px}
+.table98 th{font-size:12.5px}
 .groups button{font-size:12px}
 
 
@@ -136,7 +136,7 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .desk-only{display:none}
 .mob-only{display:inline-flex}
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
-.posts98 table{font-size:14px}
+.table98 table{font-size:14px}
 dialog.dlg98{width:100%;height:100%;max-height:none;margin:0}
 .hide-sm{display:none}
 .intro98{grid-template-columns:1fr;gap:4px}
