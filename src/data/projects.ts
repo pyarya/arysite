@@ -6,6 +6,11 @@ import rf2 from "../assets/projects/rf-2-assembled.jpg";
 import rf3 from "../assets/projects/rf-3-assembled-top.jpg";
 import rf4 from "../assets/projects/rf-4-final.jpg";
 import rf5 from "../assets/projects/rf-5-vna.jpg";
+import rfSch from "../assets/projects/rf-sch.png";
+import rfSmith from "../assets/projects/rf-smith.png";
+import rfAdsIn from "../assets/projects/rf-ads-in.png";
+import rfAdsOut from "../assets/projects/rf-ads-out.png";
+import rfSim from "../assets/projects/rf-sim.png";
 import auxlightFinal2 from "../assets/projects/auxlight-final-2.png";
 import auxlightOld from "../assets/projects/auxlight-old.png";
 import auxlightTestPcb from "../assets/projects/auxlight-test-pcb.png";
@@ -59,6 +64,8 @@ export interface Project {
   cover: number;
   stats: { value: string; label: string }[];
   tech: string[];
+  /** Path to a PDF write-up in public/. */
+  report?: string;
   tabs: { name: string; sections: Section[] }[];
   quote?: { text: string; who: string };
 }
@@ -73,19 +80,25 @@ export const projects: Project[] = [
     summary:
       "A single-stage 2.5 GHz amplifier on FR-4 microstrip, built around a CE3512K2 GaAs FET. It measured 16.0 dB of gain; the match came in low, which I traced in part to the board’s higher permittivity, and I re-tuned it by hand on the VNA.",
     photos: [
-      { src: rf1, caption: "1. Bare FR-4 board" },
-      { src: rf2, caption: "2. Assembled" },
-      { src: rf3, caption: "3. Assembled, top view" },
-      { src: rf4, caption: "4. Final, hand-tuned board" },
+      { src: rfSch, caption: "1. Topology: common-source FET with L-section matches", alt: "Schematic of the single-stage common-source amplifier with input and output matching networks" },
+      { src: rfSmith, caption: "2. ADS Smith chart: ideal input match (91.2° line + 1.95 pF)", alt: "ADS Smith chart tool showing the input match moved to 50 ohms" },
+      { src: rfAdsIn, caption: "3. Final ADS schematic, input side", alt: "ADS schematic of the input side: feed line, DC block, shunt capacitor, TL3 and gate bias" },
+      { src: rfAdsOut, caption: "4. Final ADS schematic, output side", alt: "ADS schematic of the output side: drain choke, TL4, shunt capacitor, DC block and feed line" },
+      { src: rfSim, caption: "5. Simulated: 17.5 dB gain, S11 −49.9 dB, S22 −30.9 dB at 2.5 GHz", alt: "ADS plot of simulated S21, S22 and S11 from 2 to 4 GHz" },
+      { src: rf1, caption: "6. Bare FR-4 board" },
+      { src: rf2, caption: "7. Assembled" },
+      { src: rf3, caption: "8. Assembled, top view" },
+      { src: rf4, caption: "9. Final, hand-tuned board" },
       { src: rf5, caption: "VNA: 16.0 dB gain at 2.5 GHz", alt: "VNA trace of S11, S21 and S22 from 1 to 6 GHz" },
     ],
-    cover: 3,
+    cover: 8,
     stats: [
       { value: "16.0 dB", label: "measured gain" },
       { value: "2.5 GHz", label: "centre freq" },
       { value: "1–6 GHz", label: "no oscillation" },
     ],
     tech: ["CE3512K2 GaAs HJ-FET", "ADS", "FR-4 microstrip", "VNA"],
+    report: "/reports/rf-amplifier-report.pdf",
     tabs: [
       {
         name: "Overview",

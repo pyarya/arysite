@@ -134,6 +134,7 @@ const at = (i: number) => projects[(i + total) % total];
             </table>
           </div>
           <p class="parts98"><b>Parts &amp; tools:</b> {p.tech.join(", ")}</p>
+          {p.report && <p class="parts98"><b>Report:</b> <a href={p.report} target="_blank" rel="noopener">Final report (PDF)</a></p>}
         </fieldset>
         <div class="tabs98">
           <menu role="tablist">
