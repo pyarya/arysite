@@ -16,9 +16,9 @@ const at = (i: number) => projects[(i + total) % total];
     <div class="big">Aryan Aryal</div>
     <div class="prose">
       <p style="max-width: 76ch">
-        Electrical engineering student at the University of Alberta. I lead the Autonomous Robotic Vehicle Project and
-        have interned in construction robotics, scientific instrumentation and, most recently, at SEAMOR. Most of what I
-        build ends up underwater.
+        Electrical engineering student at the University of Alberta. I spent four years on ARVP, the Autonomous Robotic
+        Vehicle Project, and led the team building its underwater robots. I've also interned in construction robotics,
+        scientific instrumentation and, most recently, at SEAMOR. Most of what I build ends up underwater.
       </p>
     </div>
     <div class="groups">
@@ -54,10 +54,9 @@ const at = (i: number) => projects[(i + total) % total];
           <button type="button" class="sunk" aria-label={`Open case study: ${p.title}`} data-open={p.slug}>
             <span class="ph">
               <Image src={p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
-              <Image class="alt" src={p.photos[p.hoverAlt].src} alt="" widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
             </span>
           </button>
-          <div class="hint">Fig. {k + 1} - hover the picture to preview another photo</div>
+          <div class="hint">Fig. {k + 1} - click the picture to open the case study</div>
           <div class="prose"><p>{p.summary}</p></div>
           <div class="act"><button type="button" class="default" data-open={p.slug}>Open Case Study...</button></div>
         </div>
@@ -91,6 +90,13 @@ const at = (i: number) => projects[(i + total) % total];
     </div>
     <div class="status-bar" slot="status"><p class="status-bar-field" data-count>{total} of {total} items</p></div>
   </Window>
+
+  <section class="window privacy98">
+    <div class="window-body">
+      <p>This site counts visits (approx. location, network, time on page) with its own code. No third parties or ads.</p>
+      <button type="button" id="pf-optout">Don't count me</button>
+    </div>
+  </section>
 
   {projects.map((p, k) => (
     <dialog class="window dlg98" id={`cs-${p.slug}`} aria-label={p.title} data-keys={[p.slug, ...(p.aliases ?? [])].join(" ")} data-cover={p.cover}>
@@ -279,6 +285,24 @@ const at = (i: number) => projects[(i + total) % total];
       if (key) openCase(document.querySelector<HTMLDialogElement>(`dialog.dlg98[data-keys~="${CSS.escape(key)}"]`));
     }
     window.addEventListener("hashchange", openFromHash);
+
+    document.addEventListener("astro:page-load", () => {
+      const btn = document.getElementById("pf-optout") as HTMLButtonElement | null;
+      if (!btn) return;
+      const done = () => {
+        btn.textContent = "Not counting you ✓";
+        btn.disabled = true;
+      };
+      try {
+        if (localStorage.getItem("aa_notrack")) done();
+        btn.addEventListener("click", () => {
+          localStorage.setItem("aa_notrack", "1");
+          done();
+        });
+      } catch {
+        btn.hidden = true;
+      }
+    });
 
     document.addEventListener("astro:page-load", () => {
       const filter = document.getElementById("pj-filter") as HTMLSelectElement | null;

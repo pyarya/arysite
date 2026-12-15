@@ -57,8 +57,6 @@ export interface Project {
   photos: Pic[];
   /** Index into photos for the tile. */
   cover: number;
-  /** Index into photos shown on hover. */
-  hoverAlt: number;
   stats: { value: string; label: string }[];
   tech: string[];
   tabs: { name: string; sections: Section[] }[];
@@ -82,7 +80,6 @@ export const projects: Project[] = [
       { src: rf5, caption: "VNA: 16.0 dB gain at 2.5 GHz", alt: "VNA trace of S11, S21 and S22 from 1 to 6 GHz" },
     ],
     cover: 3,
-    hoverAlt: 4,
     stats: [
       { value: "16.0 dB", label: "measured gain" },
       { value: "2.5 GHz", label: "centre freq" },
@@ -174,7 +171,6 @@ export const projects: Project[] = [
       { src: gripperPcb, caption: "Gripper: assembled board" },
     ],
     cover: 0,
-    hoverAlt: 7,
     stats: [
       { value: "100 W", label: "aux light target" },
       { value: "~8k lm", label: "output target" },
@@ -254,7 +250,6 @@ export const projects: Project[] = [
       { src: kenaiKoda, caption: "Kenai & Koda", alt: "Renders of the AUVs Kenai and Koda" },
     ],
     cover: 0,
-    hoverAlt: 3,
     stats: [
       { value: "9th / 60", label: "RoboSub 2025" },
       { value: "#1", label: "Canadian team" },
@@ -340,7 +335,6 @@ export const projects: Project[] = [
       { src: chairInternals, caption: "Battery-BMS-ESC connections" },
     ],
     cover: 0,
-    hoverAlt: 1,
     stats: [
       { value: "2× 8S2P", label: "Li-ion packs" },
       { value: "2× 270kV", label: "BLDC motors" },
@@ -385,7 +379,6 @@ export const projects: Project[] = [
       { src: morseSchematic, caption: "Schematic", alt: "Microcontroller schematic" },
     ],
     cover: 0,
-    hoverAlt: 1,
     stats: [
       { value: "2-way", label: "IR link" },
       { value: "5", label: "input symbols" },

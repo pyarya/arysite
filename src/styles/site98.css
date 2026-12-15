@@ -1,24 +1,24 @@
-/* Site layer on top of 98.css (MIT, Jordan Scales). Ported from the "D v3 · 98.css" mockup. */
-body{margin:0;min-height:100vh;background:#008080;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
+/* Site layer on top of 98.css (MIT, Jordan Scales; vendored in public/98/). Ported from the "D v3 · 98.css" mockup. */
+body{margin:0;min-height:100vh;background:#3a6fd0 url(/images/clouds.jpg) center/cover fixed;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
 a{color:#00e}
 a:visited{color:#551a8b}
 
 /* taskbar */
-.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:30px;padding:2px 3px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
-.tbtn{display:inline-flex;flex:none;align-items:center;gap:6px;height:24px;padding:0 10px;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
+.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:36px;padding:3px 3px 2px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
+.tbtn{display:inline-flex;flex:none;align-items:center;gap:6px;height:28px;padding:0 10px;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
 .tbtn:visited{color:#222}
 .tbtn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
 .tbtn:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey}
 .tbtn.start{font-weight:bold;padding:0 8px 0 4px}
-.tbtn.start img{width:18px;height:18px;image-rendering:pixelated}
+.tbtn.start img{width:24px;height:24px}
 .tbtn[aria-current=page]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px}
-.tsep{flex:none;width:2px;height:22px;margin:0 3px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
+.tsep{flex:none;width:2px;height:26px;margin:0 3px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
 
 /* page frame */
 .wrap98{max-width:1040px;margin:0 auto;padding:26px 22px 40px}
 .wrap98>*+*{margin-top:22px}
 .title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-.title-bar-text img{width:14px;height:14px;image-rendering:pixelated;vertical-align:-3px;margin-right:4px}
+.title-bar-text img{width:16px;height:16px;vertical-align:-4px;margin-right:4px}
 .page-body{margin:10px 12px 12px}
 .big{font-weight:bold;font-size:22px;line-height:1.1;margin:4px 0 8px}
 .status-bar-field{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -56,8 +56,6 @@ button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px 
 .sunk:focus-visible{outline:1px dotted #000;outline-offset:-5px}
 .sunk .ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden}
 .sunk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.sunk .alt{opacity:0}
-.sunk:hover .alt,.sunk:focus-visible .alt{opacity:1}
 .hint{margin:4px 0 8px;color:#444}
 .card98 .act{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
 .list98 tr[data-open]{cursor:pointer}
@@ -96,13 +94,38 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .quote98{margin:6px 0 0;padding:6px 10px;background:#ffffe1;border:1px solid #000;font-style:italic}
 .dnav98{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
 
+/* posts list */
+.posts98 table{font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:13.5px;-webkit-font-smoothing:auto}
+.posts98 td,.posts98 th{padding:3px 6px}
+.posts98 th{font-size:12.5px}
+.groups button{font-size:12px}
+
+/* projects privacy note */
+.privacy98 .window-body{margin:8px 10px}
+.privacy98 p{margin:0 0 6px}
+
+/* phone start menu (a native popover: light dismiss and Esc for free) */
+.mob-only{display:none}
+.startmenu98{position:fixed;inset:36px auto auto 2px;margin:0;padding:3px;border:0;min-width:200px;max-height:calc(100vh - 44px)}
+.startmenu98:popover-open{display:flex}
+.startmenu98 .side{flex:none;width:28px;box-sizing:border-box;padding:8px 0;line-height:28px;background:linear-gradient(to bottom,navy,#1084d0);color:silver;font-size:17px;font-weight:bold;writing-mode:vertical-rl;transform:rotate(180deg)}
+.startmenu98 .side b{color:#fff}
+.startmenu98 ul{list-style:none;margin:0;padding:2px 0;flex:1}
+.startmenu98 a{display:flex;align-items:center;gap:10px;padding:0 18px 0 8px;height:34px;font-size:13px;color:#222;text-decoration:none}
+.startmenu98 a img{width:22px;height:22px}
+.startmenu98 a:hover,.startmenu98 a:focus-visible,.startmenu98 a[aria-current=page]{background:navy;color:#fff;outline:none}
+.startmenu98 hr{margin:3px 2px;border:0;box-shadow:inset 0 1px grey,inset 0 -1px #fff;height:2px}
+
 /* footer */
 .foot98 .window-body{text-align:center;margin:10px}
 
 @media (max-width:720px){
 .wrap98{padding:14px 10px 30px}
 .grid98{grid-template-columns:1fr}
-.taskbar{overflow-x:auto}
+.desk-only{display:none}
+.mob-only{display:inline-flex}
+.tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
+.posts98 table{font-size:14px}
 dialog.dlg98{width:100%;height:100%;max-height:none;margin:0}
 .hide-sm{display:none}
 }

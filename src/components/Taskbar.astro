@@ -8,15 +8,31 @@ const links = [
   ["/about", "Contact"],
 ];
 const isCur = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const current = links.find(([href]) => isCur(href))?.[1];
 ---
 
 <nav class="taskbar" aria-label="site">
-  <a href="/" class="tbtn start"><img src="/images/misc/icon.png" alt="" />Aryan</a>
-  <span class="tsep"></span>
+  <a href="/" class="tbtn start desk-only"><img src="/images/misc/icon.png" alt="" />Aryan</a>
+  <button type="button" class="tbtn start mob-only" popovertarget="startmenu" aria-label="Open menu">
+    <img src="/images/misc/icon.png" alt="" />Start
+  </button>
+  <span class="tsep desk-only"></span>
   {links.map(([href, label]) => (
-    <a href={href} class="tbtn" aria-current={isCur(href) ? "page" : undefined}>{label}</a>
+    <a href={href} class="tbtn desk-only" aria-current={isCur(href) ? "page" : undefined}>{label}</a>
   ))}
-  <a href="/Aryan_Aryal_Resume.pdf" class="tbtn resume" target="_blank" rel="noopener">Resume.pdf</a>
+  <a href="/Aryan_Aryal_Resume.pdf" class="tbtn resume desk-only" target="_blank" rel="noopener">Resume.pdf</a>
+  {current && <span class="tbtn cur-mob mob-only" aria-current="page">{current}</span>}
 </nav>
+
+<div popover id="startmenu" class="window startmenu98">
+  <div class="side" aria-hidden="true">Aryan<b>98</b></div>
+  <ul>
+    {links.map(([href, label]) => (
+      <li><a href={href} aria-current={isCur(href) ? "page" : undefined}>{label}</a></li>
+    ))}
+    <li><hr /></li>
+    <li><a href="/Aryan_Aryal_Resume.pdf" class="resume" target="_blank" rel="noopener">Resume.pdf</a></li>
+  </ul>
+</div>
 <script src="../scripts/resumebutton.js"></script>
 <script src="../scripts/analytics.js"></script>

@@ -1,6 +1,5 @@
 ---
 import { ClientRouter } from 'astro:transitions';
-import '98.css/dist/98.css';
 import '../styles/site98.css';
 import Taskbar from '../components/Taskbar.astro';
 import Footer from '../components/Footer.astro';
@@ -11,6 +10,7 @@ const { PageTitle } = Astro.props;
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<link rel="stylesheet" href="/98/98.css" />
 		<link rel="icon" href="/images/misc/icon.png" />
 		<meta name="viewport" content="width=device-width" />
 		<meta name="generator" content={Astro.generator} />

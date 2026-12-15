@@ -95,32 +95,50 @@ const BASE_CSS = `
   .top nav a { color:var(--dim); text-decoration:none; border-radius:9999px; padding:.35rem .8rem; }
   .top nav a:hover { color:var(--hi); }
   .top form { margin:0; }
-  .login { max-width:22rem; margin:12vh auto 0; text-align:center; }
-  .login h1 { margin-bottom:.25rem; }
-  .login p { color:var(--dim); margin:0 0 1.25rem; }
-  .login form { display:flex; flex-direction:column; gap:.6rem; }
-  .login input { padding:.6rem 1rem; text-align:center; }
-  .login input:focus { outline:2px solid var(--hi); outline-offset:2px; }
-  .login button { padding:.55rem 1rem; }
-  .err { color:#eb475d !important; }
-  .back { display:inline-block; margin-top:1.5rem; color:var(--dim); text-decoration:none; }
-  .back:hover { color:var(--hi); }
+`;
+
+// Windows 98 "Log On" dialog, matching the site (98.css is served from /98/).
+const LOGIN_CSS = `
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px; box-sizing:border-box;
+         background:#3a6fd0 url(/images/clouds.jpg) center/cover fixed; font-family:"Pixelated MS Sans Serif",Arial; font-size:11px; }
+  .window { width:min(360px,100%); }
+  .title-bar-text img { width:16px; height:16px; vertical-align:-4px; margin-right:4px; }
+  .window-body { display:flex; gap:14px; margin:14px 12px 12px; }
+  .icon { width:40px; height:40px; flex:none; }
+  form { flex:1; }
+  p { margin:0 0 12px; line-height:1.4; }
+  .field-row-stacked input { width:100%; box-sizing:border-box; }
+  .buttons { display:flex; justify-content:flex-end; gap:6px; margin-top:14px; }
+  .err { color:#c00; font-weight:bold; }
 `;
 
 function loginPage(error = "") {
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <meta name="robots" content="noindex"><title>log in · analytics</title>
-<style>${BASE_CSS}</style></head><body>
-<main class="login">
-  <h1>visitors</h1>
-  <p>${error ? `<span class="err">${esc(error)}</span>` : "enter your password to see who's been visiting."}</p>
-  <form method="post" action="/admin">
-    <input type="hidden" name="action" value="login">
-    <input type="password" name="password" placeholder="password" autocomplete="current-password" autofocus required aria-label="password">
-    <button type="submit">log in</button>
-  </form>
-  <a class="back" href="/">← back to the website</a>
+<link rel="icon" href="/images/misc/icon.png">
+<link rel="stylesheet" href="/98/98.css">
+<style>${LOGIN_CSS}</style></head><body>
+<main class="window" role="dialog" aria-labelledby="t">
+  <div class="title-bar">
+    <div class="title-bar-text" id="t"><img src="/images/misc/icon.png" alt="">Log On to Visitors</div>
+    <div class="title-bar-controls"><button type="button" aria-label="Close" onclick="location.href='/'"></button></div>
+  </div>
+  <div class="window-body">
+    <img class="icon" src="/images/misc/icon.png" alt="">
+    <form method="post" action="/admin">
+      <p>${error ? `<span class="err">${esc(error)}</span>` : "Type your password to see who's been visiting."}</p>
+      <input type="hidden" name="action" value="login">
+      <div class="field-row-stacked">
+        <label for="pw">Password:</label>
+        <input id="pw" type="password" name="password" autocomplete="current-password" autofocus required>
+      </div>
+      <div class="buttons">
+        <button type="submit" class="default">OK</button>
+        <button type="button" onclick="location.href='/'">Cancel</button>
+      </div>
+    </form>
+  </div>
 </main>
 <script>try { localStorage.setItem("aa_notrack", "1"); } catch (e) {}</script>
 </body></html>`;

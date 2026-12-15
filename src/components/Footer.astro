@@ -5,36 +5,12 @@ const year = new Date().getFullYear();
 <footer class="window foot98">
   <div class="window-body">
     <p>
-      <a href="mailto:aryal2@ualberta.ca">Email</a> |
+      <a href="/about">Contact</a> |
       <a href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">LinkedIn</a> |
       <a href="https://github.com/pyarya" target="_blank" rel="noopener">GitHub</a>
     </p>
-    <p>This site counts visits (approx. location, network, time on page) with its own code. No third parties or ads.</p>
-    <button type="button" id="optout">Don't count me</button>
-    <p id="optout-done" hidden><b>OK, you won't be counted.</b></p>
   </div>
   <div class="status-bar">
     <p class="status-bar-field">© {year} Aryan Aryal. Licensed under AGPL.</p>
   </div>
 </footer>
-
-<script>
-  document.addEventListener("astro:page-load", () => {
-    const btn = document.getElementById("optout") as HTMLButtonElement | null;
-    const done = document.getElementById("optout-done");
-    if (!btn || !done) return;
-    const show = () => {
-      btn.hidden = true;
-      done.hidden = false;
-    };
-    try {
-      if (localStorage.getItem("aa_notrack")) show();
-      btn.addEventListener("click", () => {
-        localStorage.setItem("aa_notrack", "1");
-        show();
-      });
-    } catch {
-      btn.hidden = true;
-    }
-  });
-</script>
