@@ -8,6 +8,7 @@ const SESS = "aa_sess"; // current visit {id, last, ms}
 const NOTRACK = "aa_notrack"; // set by visiting /admin so the owner isn't counted
 const IDLE_MS = 30 * 60 * 1000; // a new visit starts after 30 min idle
 const PING_MS = 15 * 1000;
+const RESUME = "/Resume.pdf"; // must match RESUME in functions/admin.js
 
 const store = (() => {
   try {
@@ -79,14 +80,14 @@ function init() {
     save();
   };
 
-  const send = (type, beacon = false) => {
+  const send = (type, beacon = false, path = location.pathname) => {
     tick();
     const body = JSON.stringify({
       type,
       vid: store.getItem(VID),
       sid: session.id,
       label: store.getItem(LABEL) || "",
-      path: location.pathname,
+      path,
       ref: type === "view" ? document.referrer.slice(0, 300) : "",
       ms: Math.round(session.ms),
     });
@@ -98,6 +99,10 @@ function init() {
   };
 
   send("view");
+  // a Resume.pdf click shows up as a page in the visit, so the admin page can flag it
+  document.addEventListener("click", (e) => {
+    if (e.target.closest?.(".resume")) send("view", false, RESUME);
+  });
   // Astro view transitions: count client-side page changes too.
   document.addEventListener("astro:after-swap", () => send("view"));
 

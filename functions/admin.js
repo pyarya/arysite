@@ -3,6 +3,7 @@
 import { ensureSchema } from "../analytics/db.js";
 
 const TZ_DEFAULT = "America/Edmonton";
+const RESUME = "/Resume.pdf"; // the path src/scripts/analytics.js records for a Resume.pdf click
 
 // Networks that belong to internet/mobile providers, VPNs or relays rather than a workplace.
 // For these, "Person from <city>" says more than "Person from Telus".
@@ -226,6 +227,7 @@ export async function onRequestGet({ request, env }) {
   const rows = visitors
     .map((v) => {
       const list = byVisitor.get(v.id) || [];
+      const sawResume = list.some((s) => s.pages.includes(`"${RESUME}"`));
       const detail = list
         .map((s) => {
           let pages = [];
@@ -240,6 +242,7 @@ export async function onRequestGet({ request, env }) {
       const why = botReason(v);
       const who = `<strong class="${known ? "" : "anon"}">${esc(displayName(v))}</strong>
         <span class="net">${esc(v.org ? `network: ${v.org}` : "network: unknown")} · id ${esc(v.id.slice(0, 6))}</span>
+        ${sawResume ? `<span class="net"><b>opened Resume.pdf</b></span>` : ""}
         ${why ? `<span class="why">likely bot: ${esc(why)}</span>` : ""}`;
       return `<tbody class="visitor${known ? " named" : ""}${why ? " bot" : ""}">
         <tr class="row" tabindex="0">
