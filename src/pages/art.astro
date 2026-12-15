@@ -26,8 +26,8 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
   <script src="../scripts/viewer.js"></script>
   <script>
     // one random colour per letter on every visit, as the original art title did (in the browser, not at build time)
-    // all at least 4.5:1 against the silver window
-    const COLORS = ["#9a001b", "#000080", "#6a1b9a", "#005826", "#00535e", "#7a3a00", "#99004d", "#0033aa"];
+    // dark ones are at least 4.5:1 against the silver window; the last two are the original site's red and blue
+    const COLORS = ["#9a001b", "#000080", "#6a1b9a", "#005826", "#00535e", "#7a3a00", "#99004d", "#0033aa", "#eb475d", "hsl(234 80% 60%)"];
     document.addEventListener("astro:page-load", () => {
       document.querySelectorAll<HTMLElement>("#art-title span").forEach((el) => {
         el.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
