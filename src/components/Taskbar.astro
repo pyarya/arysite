@@ -25,7 +25,6 @@ const current = links.find(([href]) => isCur(href))?.[1];
 </nav>
 
 <div popover id="startmenu" class="window startmenu98">
-  <div class="side" aria-hidden="true">Aryan<b>98</b></div>
   <ul>
     {links.map(([href, label]) => (
       <li><a href={href} aria-current={isCur(href) ? "page" : undefined}>{label}</a></li>

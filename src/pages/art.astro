@@ -8,10 +8,14 @@ import ArtCard from '../components/ArtCard.astro';
 import { Masonry } from 'astro-masonry';
 const pieces = await getCollection('media');
 const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+// one random colour per letter, as the original site's art title did
+const COLORS = ["#eb475d", "hsl(46 80% 50%)", "hsl(280 80% 55%)", "hsl(234 80% 60%)", "hsl(12 80% 55%)", "hsl(207 80% 50%)", "hsl(159 43% 45%)"];
+const title = [..."art!"].map((ch) => ({ ch, color: COLORS[Math.floor(Math.random() * COLORS.length)] }));
 ---
 
 <BaseLayout PageTitle="art!">
   <Window title="Art" close="/">
+    <h1 class="mag">{title.map((l) => <span style={`color:${l.color}`}>{l.ch}</span>)}</h1>
     <div class="prose"><p>My art and photos.</p></div>
     <Masonry breakpointCols={{ default: 3, 1100: 2, 500: 1 }} class="art-grid">
       {sorted.map((piece) => <ArtCard piece={piece} />)}

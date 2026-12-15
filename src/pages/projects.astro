@@ -12,7 +12,7 @@ const at = (i: number) => projects[(i + total) % total];
 ---
 
 <BaseLayout PageTitle="projects">
-  <Window title="Aryan Aryal - Projects">
+  <Window title="Projects">
     <div class="big">Aryan Aryal</div>
     <div class="prose">
       <p style="max-width: 76ch">
@@ -90,13 +90,6 @@ const at = (i: number) => projects[(i + total) % total];
     </div>
     <div class="status-bar" slot="status"><p class="status-bar-field" data-count>{total} of {total} items</p></div>
   </Window>
-
-  <section class="window privacy98">
-    <div class="window-body">
-      <p>This site counts visits (approx. location, network, time on page) with its own code. No third parties or ads.</p>
-      <button type="button" id="pf-optout">Don't count me</button>
-    </div>
-  </section>
 
   {projects.map((p, k) => (
     <dialog class="window dlg98" id={`cs-${p.slug}`} aria-label={p.title} data-keys={[p.slug, ...(p.aliases ?? [])].join(" ")} data-cover={p.cover}>
@@ -285,24 +278,6 @@ const at = (i: number) => projects[(i + total) % total];
       if (key) openCase(document.querySelector<HTMLDialogElement>(`dialog.dlg98[data-keys~="${CSS.escape(key)}"]`));
     }
     window.addEventListener("hashchange", openFromHash);
-
-    document.addEventListener("astro:page-load", () => {
-      const btn = document.getElementById("pf-optout") as HTMLButtonElement | null;
-      if (!btn) return;
-      const done = () => {
-        btn.textContent = "Not counting you ✓";
-        btn.disabled = true;
-      };
-      try {
-        if (localStorage.getItem("aa_notrack")) done();
-        btn.addEventListener("click", () => {
-          localStorage.setItem("aa_notrack", "1");
-          done();
-        });
-      } catch {
-        btn.hidden = true;
-      }
-    });
 
     document.addEventListener("astro:page-load", () => {
       const filter = document.getElementById("pj-filter") as HTMLSelectElement | null;

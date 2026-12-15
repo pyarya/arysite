@@ -1,5 +1,7 @@
 ---
 const year = new Date().getFullYear();
+// the tracking note lives on /projects only, as on the original site
+const privacy = Astro.url.pathname.startsWith("/projects");
 ---
 
 <footer class="window foot98">
@@ -9,8 +11,34 @@ const year = new Date().getFullYear();
       <a href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">LinkedIn</a> |
       <a href="https://github.com/pyarya" target="_blank" rel="noopener">GitHub</a>
     </p>
+    {privacy && (
+      <p>
+        This site counts visits (approx. location, network, time on page) with its own code. No third parties or ads.
+        <button type="button" id="pf-optout" style="margin-left: 6px">Don't count me</button>
+      </p>
+    )}
   </div>
   <div class="status-bar">
     <p class="status-bar-field">© {year} Aryan Aryal. Licensed under AGPL.</p>
   </div>
 </footer>
+
+<script>
+  document.addEventListener("astro:page-load", () => {
+    const btn = document.getElementById("pf-optout") as HTMLButtonElement | null;
+    if (!btn) return;
+    const done = () => {
+      btn.textContent = "Not counting you ✓";
+      btn.disabled = true;
+    };
+    try {
+      if (localStorage.getItem("aa_notrack")) done();
+      btn.addEventListener("click", () => {
+        localStorage.setItem("aa_notrack", "1");
+        done();
+      });
+    } catch {
+      btn.hidden = true;
+    }
+  });
+</script>
