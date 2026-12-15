@@ -1,214 +1,290 @@
 ---
-import { Image, getImage } from "astro:assets";
+import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import Window from "../components/Window.astro";
 import { projects, allTags } from "../data/projects";
-import "../styles/posts.css";
-import "../styles/projects.css";
 
-const PageTitle = "projects";
-
-// Same palette as the colourful page titles, one accent per card.
-const ACCENTS = [
-  "#eb475d",
-  "hsl(46 80% 60%)",
-  "hsl(280 80% 60%)",
-  "hsl(207 80% 60%)",
-  "hsl(159 43% 59%)",
-  "hsl(12 80% 60%)",
-  "hsl(234 80% 60%)",
-];
-
-const STATUS = {
-  competed: "competed",
-  complete: "complete",
-  wip: "in progress",
-};
-
-// Full-size versions for the lightbox.
-const big = async (src) => (await getImage({ src, width: 1600, format: "webp" })).src;
-const cards = await Promise.all(
-  projects.map(async (p, i) => ({
-    ...p,
-    accent: ACCENTS[i % ACCENTS.length],
-    heroBig: p.hero ? await big(p.hero.src) : null,
-    galleryBig: await Promise.all(p.gallery.map((g) => big(g.src))),
-  })),
-);
+const TAG_LABEL: Record<string, string> = { "pcb design": "PCB Design", rf: "RF" };
+const label = (t: string) => TAG_LABEL[t] ?? t[0].toUpperCase() + t.slice(1);
+const STATUS = { complete: "Complete", wip: "In progress" };
+const total = projects.length;
+const at = (i: number) => projects[(i + total) % total];
 ---
 
-<BaseLayout PageTitle={PageTitle} FancyTitle={true}>
-  <section class="pf-intro" transition:animate="fade">
-    <p>
-      hi! i'm aryan, an electrical engineering student at the
-      <a href="https://www.ualberta.ca">university of alberta</a>. most of my degree has been spent
-      on underwater robots: i lead the <a href="https://arvp.org">autonomous robotic vehicle project</a>,
-      and i've interned in construction robotics, scientific instrumentation and, most recently, at SEAMOR.
-      here's what i've built. tap any card for the details.
-    </p>
-  </section>
-
-  <div class="filter-container pf-filter" role="toolbar" aria-label="filter projects">
-    <button class="pf-tag active" data-tag="all">all</button>
-    {allTags.map((tag) => <button class="pf-tag" data-tag={tag}>{tag}</button>)}
-  </div>
-
-  <div class="pf-list">
-    {cards.map((p) => (
-      <article
-        class={`pf-card ${p.hero ? "" : "pf-card--nohero"}`}
-        id={p.slug}
-        data-tags={p.tags.join(",")}
-        style={`--accent:${p.accent}`}
-      >
-        <div class="pf-top">
-          {p.hero && (
-            <a class="pf-hero lb" href={p.heroBig} data-caption={p.hero.alt}>
-              <Image src={p.hero.src} alt={p.hero.alt} widths={[360, 720]} sizes="(max-width: 725px) 90vw, 360px" />
-            </a>
-          )}
-          <div class="pf-summary">
-            <p class="pf-meta">
-              <span>{p.org}</span>
-              <span class={`pf-status pf-status--${p.status}`}>{STATUS[p.status]}</span>
-            </p>
-            <h2 class="pf-title"><a href={`#${p.slug}`}>{p.title}</a></h2>
-            <p class="pf-hook">{p.hook}</p>
-            {p.stats.length > 0 && (
-              <ul class="pf-stats">
-                {p.stats.map((s) => (
-                  <li><strong>{s.value}</strong><span>{s.label}</span></li>
-                ))}
-              </ul>
-            )}
-            <ul class="tag-list pf-tech">
-              {p.tech.map((t) => <li class="tag">{t}</li>)}
-            </ul>
-          </div>
+<BaseLayout PageTitle="projects">
+  <Window title="Aryan Aryal - Projects">
+    <div class="big">Aryan Aryal</div>
+    <div class="prose">
+      <p style="max-width: 76ch">
+        Electrical engineering student at the University of Alberta. I lead the Autonomous Robotic Vehicle Project and
+        have interned in construction robotics, scientific instrumentation and, most recently, at SEAMOR. Most of what I
+        build ends up underwater.
+      </p>
+    </div>
+    <div class="groups">
+      <fieldset>
+        <legend>Filter</legend>
+        <div class="row">
+          <label for="pj-filter">Topic:</label>
+          <select id="pj-filter">
+            <option value="all">All projects</option>
+            {allTags.map((t) => <option value={t}>{label(t)}</option>)}
+          </select>
         </div>
+      </fieldset>
+      <fieldset>
+        <legend>View</legend>
+        <div class="row">
+          <button type="button" class="on" aria-pressed="true" data-view="icons">Icons</button>
+          <button type="button" aria-pressed="false" data-view="details">Details</button>
+        </div>
+      </fieldset>
+    </div>
+    <div class="status-bar" slot="status">
+      <p class="status-bar-field" data-count>{total} of {total} items</p>
+      <p class="status-bar-field">Click a project to open its case study</p>
+    </div>
+  </Window>
 
-        <details class="pf-details">
-          <summary>the details</summary>
-          <div class="pf-sections">
-            {p.sections.map((s) => (
-              <section class={s.table ? "pf-wide" : ""}>
-                <h3>{s.heading}</h3>
-                {s.text && <p>{s.text}</p>}
-                {s.table && (
-                  <div class="pf-table-wrap">
-                    <table>
-                      <thead><tr>{s.table.head.map((h) => <th>{h}</th>)}</tr></thead>
-                      <tbody>
-                        {s.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
-                {s.items && <ul>{s.items.map((it) => <li>{it}</li>)}</ul>}
-              </section>
-            ))}
-          </div>
-          {p.quote && (
-            <blockquote class="pf-quote">
-              “{p.quote.text}”
-              <cite>{p.quote.who}</cite>
-            </blockquote>
-          )}
-        </details>
-
-        {p.gallery.length > 0 && (
-          <ul class="pf-gallery">
-            {p.gallery.map((g, i) => (
-              <li>
-                <a class="lb" href={p.galleryBig[i]} data-caption={g.caption ?? g.alt}>
-                  <Image src={g.src} alt={g.alt} widths={[180, 360]} sizes="180px" />
-                </a>
-                {g.caption && <span>{g.caption}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+  <div class="grid98" id="pj-icons">
+    {projects.map((p, k) => (
+      <article class="window card98" id={p.slug} data-tags={p.tags.join(",")}>
+        <div class="title-bar"><h2 class="title-bar-text" style="margin: 0; font-size: inherit">{p.title}</h2></div>
+        <div class="window-body">
+          <button type="button" class="sunk" aria-label={`Open case study: ${p.title}`} data-open={p.slug}>
+            <span class="ph">
+              <Image src={p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
+              <Image class="alt" src={p.photos[p.hoverAlt].src} alt="" widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
+            </span>
+          </button>
+          <div class="hint">Fig. {k + 1} - hover the picture to preview another photo</div>
+          <div class="prose"><p>{p.summary}</p></div>
+          <div class="act"><button type="button" class="default" data-open={p.slug}>Open Case Study...</button></div>
+        </div>
+        <div class="status-bar">
+          <p class="status-bar-field">{STATUS[p.status]}</p>
+          <p class="status-bar-field">{p.photos.length} photos</p>
+          <p class="status-bar-field" style="flex-grow: 3">{p.context}</p>
+        </div>
       </article>
     ))}
   </div>
 
-  <p class="pf-privacy">
-    this site counts visits (approx. location, network, time on page) with its own code, no third parties or ads.
-    <button type="button" id="pf-optout">don't count me</button>
-  </p>
+  <Window title="Projects - Details" id="pj-details" hidden>
+    <div class="sunken-panel list98" style="height: auto; width: 100%">
+      <table style="width: 100%">
+        <thead>
+          <tr><th>Name</th><th class="hide-sm">Context</th><th>Status</th><th class="hide-sm">Photos</th><th class="hide-sm">Topics</th></tr>
+        </thead>
+        <tbody>
+          {projects.map((p) => (
+            <tr data-open={p.slug} data-tags={p.tags.join(",")}>
+              <td><a href={`#${p.slug}`}>{p.title}</a></td>
+              <td class="hide-sm">{p.context}</td>
+              <td>{STATUS[p.status]}</td>
+              <td class="hide-sm">{p.photos.length}</td>
+              <td class="hide-sm">{p.tags.join(", ")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="status-bar" slot="status"><p class="status-bar-field" data-count>{total} of {total} items</p></div>
+  </Window>
 
-  <div class="pf-lightbox" id="pf-lightbox" aria-hidden="true">
-    <button class="pf-close" type="button" aria-label="close">×</button>
-    <img alt="" />
-    <p class="pf-caption"></p>
-  </div>
+  {projects.map((p, k) => (
+    <dialog class="window dlg98" id={`cs-${p.slug}`} aria-label={p.title} data-keys={[p.slug, ...(p.aliases ?? [])].join(" ")} data-cover={p.cover}>
+      <div class="title-bar">
+        <div class="title-bar-text">{p.title}</div>
+        <div class="title-bar-controls"><button type="button" aria-label="Close" data-close></button></div>
+      </div>
+      <div class="scroll">
+        <div class="prose"><p style="font-size: 13.5px; max-width: 78ch"><b>{p.context}.</b> {p.summary}</p></div>
+        <div class="vp98">
+          <div>
+            {p.photos.map((ph, i) => (
+              <Image src={ph.src} alt={ph.alt ?? ph.caption} data-cap={ph.caption} hidden={i !== p.cover} widths={[900, 1600]} sizes="(max-width: 720px) 100vw, 880px" />
+            ))}
+          </div>
+        </div>
+        <div class="vctl98">
+          <button type="button" data-step="-1">&lt; Back</button>
+          <span class="cap" aria-live="polite">{p.photos[p.cover].caption}</span>
+          <button type="button" data-step="1">Next &gt;</button>
+        </div>
+        <div class="thumbs98">
+          {p.photos.map((ph, i) => (
+            <button type="button" data-pick={i} aria-label={ph.caption} aria-pressed={i === p.cover} class={i === p.cover ? "on" : ""}>
+              <Image src={ph.src} alt="" width={144} />
+              <span>{i + 1}</span>
+            </button>
+          ))}
+        </div>
+        <fieldset class="specs98">
+          <legend>Specs</legend>
+          <div class="sunken-panel">
+            <table>
+              <tbody>
+                {p.stats.map((s) => <tr><td style="font-weight: bold; width: 120px">{s.value}</td><td>{s.label}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="parts98"><b>Parts &amp; tools:</b> {p.tech.join(", ")}</p>
+        </fieldset>
+        <div class="tabs98">
+          <menu role="tablist">
+            {p.tabs.map((tb, j) => (
+              <li role="tab" aria-selected={j === 0}><a href="#" data-tab={j}>{tb.name}</a></li>
+            ))}
+          </menu>
+          {p.tabs.map((tb, j) => (
+            <div class="window" role="tabpanel" hidden={j !== 0}>
+              <div class="prose">
+                {tb.sections.map((s) => (
+                  <div class="sec">
+                    <h4>{s.heading}</h4>
+                    {s.text && <p>{s.text}</p>}
+                    {s.table && (
+                      <div class="sunken-panel">
+                        <table>
+                          <thead><tr>{s.table.head.map((h) => <th>{h}</th>)}</tr></thead>
+                          <tbody>{s.table.rows.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody>
+                        </table>
+                      </div>
+                    )}
+                    {s.items && <ul>{s.items.map((it) => <li>{it}</li>)}</ul>}
+                  </div>
+                ))}
+                {p.quote && j === p.tabs.length - 1 && (
+                  <p class="quote98">"{p.quote.text}" <span style="font-style: normal">— {p.quote.who}</span></p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="dnav98">
+          <button type="button" data-open={at(k - 1).slug}>&lt;&lt; {at(k - 1).title}</button>
+          <button type="button" data-open={at(k + 1).slug}>{at(k + 1).title} &gt;&gt;</button>
+        </div>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field">{STATUS[p.status]}</p>
+        <p class="status-bar-field" data-photoline>Photo {p.cover + 1} of {p.photos.length}</p>
+        <p class="status-bar-field hide-sm">Esc to close · ← → for photos</p>
+      </div>
+    </dialog>
+  ))}
 
   <script>
-    function initProjects() {
-      const list = document.querySelector(".pf-list");
-      if (!list) return;
+    // Listeners are delegated on document and bound once: with view transitions this module runs a single time.
+    const openDialog = () => document.querySelector<HTMLDialogElement>("dialog.dlg98[open]");
 
-      // tag filter
-      const buttons = document.querySelectorAll<HTMLButtonElement>(".pf-tag");
-      buttons.forEach((btn) =>
-        btn.addEventListener("click", () => {
-          buttons.forEach((b) => b.classList.toggle("active", b === btn));
-          const tag = btn.dataset.tag;
-          list.querySelectorAll<HTMLElement>(".pf-card").forEach((card) => {
-            const show = tag === "all" || card.dataset.tags!.split(",").includes(tag!);
-            card.hidden = !show;
-          });
-        }),
-      );
-
-      // open a card's details when linked to directly (/projects#rf-amplifier)
-      if (location.hash) {
-        const target = document.querySelector<HTMLElement>(location.hash);
-        target?.querySelector("details")?.setAttribute("open", "");
-      }
-
-      // lightbox
-      const box = document.getElementById("pf-lightbox")!;
-      const img = box.querySelector("img")!;
-      const cap = box.querySelector(".pf-caption")!;
-      const close = () => {
-        box.classList.remove("open");
-        box.setAttribute("aria-hidden", "true");
-      };
-      list.querySelectorAll<HTMLAnchorElement>("a.lb").forEach((a) =>
-        a.addEventListener("click", (e) => {
-          e.preventDefault();
-          img.src = a.href;
-          img.alt = a.querySelector("img")?.alt ?? "";
-          cap.textContent = a.dataset.caption ?? "";
-          box.classList.add("open");
-          box.setAttribute("aria-hidden", "false");
-        }),
-      );
-      box.addEventListener("click", (e) => {
-        if (e.target !== img) close();
+    function showPhoto(d: HTMLDialogElement, i: number) {
+      const imgs = d.querySelectorAll<HTMLImageElement>(".vp98 img");
+      const n = imgs.length;
+      i = ((i % n) + n) % n;
+      d.dataset.idx = String(i);
+      imgs.forEach((img, j) => (img.hidden = j !== i));
+      d.querySelector(".vctl98 .cap")!.textContent = imgs[i].dataset.cap ?? "";
+      d.querySelectorAll<HTMLElement>("[data-pick]").forEach((b, j) => {
+        b.classList.toggle("on", j === i);
+        b.setAttribute("aria-pressed", String(j === i));
       });
-      box.querySelector(".pf-close")!.addEventListener("click", close);
+      d.querySelector("[data-photoline]")!.textContent = `Photo ${i + 1} of ${n}`;
     }
-    document.addEventListener("astro:page-load", initProjects);
-    document.addEventListener("astro:page-load", () => {
-      const btn = document.getElementById("pf-optout") as HTMLButtonElement | null;
-      if (!btn) return;
-      const done = () => {
-        btn.textContent = "not counting you ✓";
-        btn.disabled = true;
-      };
-      try {
-        if (localStorage.getItem("aa_notrack")) done();
-        btn.addEventListener("click", () => {
-          localStorage.setItem("aa_notrack", "1");
-          done();
-        });
-      } catch {
-        btn.hidden = true;
+
+    function showTab(d: HTMLDialogElement, j: number) {
+      d.querySelectorAll('[role="tab"]').forEach((t, k) => t.setAttribute("aria-selected", String(k === j)));
+      d.querySelectorAll<HTMLElement>('[role="tabpanel"]').forEach((p, k) => (p.hidden = k !== j));
+    }
+
+    function openCase(d: HTMLDialogElement | null) {
+      if (!d) return;
+      openDialog()?.close();
+      showPhoto(d, Number(d.dataset.cover));
+      showTab(d, 0);
+      d.querySelector(".scroll")!.scrollTop = 0;
+      d.showModal();
+    }
+
+    function applyFilter(tag: string) {
+      let shown = 0;
+      document.querySelectorAll<HTMLElement>("#pj-icons [data-tags], #pj-details [data-tags]").forEach((el) => {
+        const show = tag === "all" || el.dataset.tags!.split(",").includes(tag);
+        el.hidden = !show;
+        if (show && el.tagName === "ARTICLE") shown++;
+      });
+      const total = document.querySelectorAll("#pj-icons article").length;
+      document.querySelectorAll("[data-count]").forEach((c) => (c.textContent = `${shown} of ${total} items`));
+    }
+
+    function setView(view: string) {
+      document.getElementById("pj-icons")!.hidden = view !== "icons";
+      document.getElementById("pj-details")!.hidden = view !== "details";
+      document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => {
+        b.classList.toggle("on", b.dataset.view === view);
+        b.setAttribute("aria-pressed", String(b.dataset.view === view));
+      });
+    }
+
+    document.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const open = t.closest<HTMLElement>("[data-open]");
+      if (open) {
+        e.preventDefault();
+        openCase(document.getElementById(`cs-${open.dataset.open}`) as HTMLDialogElement | null);
+        return;
       }
+      const view = t.closest<HTMLElement>("[data-view]");
+      if (view) return setView(view.dataset.view!);
+
+      const d = t.closest<HTMLDialogElement>("dialog.dlg98");
+      if (!d) return;
+      if (t === d) {
+        // a click on the backdrop lands on the dialog itself, outside its box
+        const r = d.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) d.close();
+        return;
+      }
+      if (t.closest("[data-close]")) return d.close();
+      const step = t.closest<HTMLElement>("[data-step]");
+      if (step) return showPhoto(d, Number(d.dataset.idx) + Number(step.dataset.step));
+      const pick = t.closest<HTMLElement>("[data-pick]");
+      if (pick) return showPhoto(d, Number(pick.dataset.pick));
+      const tab = t.closest<HTMLElement>("[data-tab]");
+      if (tab) {
+        e.preventDefault();
+        showTab(d, Number(tab.dataset.tab));
+      }
+    }, true); // capture: preventDefault must land before ClientRouter's click handler turns "#" links into navigations
+
+    document.addEventListener("change", (e) => {
+      const t = e.target as HTMLSelectElement;
+      if (t.id === "pj-filter") applyFilter(t.value);
     });
+
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") document.getElementById("pf-lightbox")?.classList.remove("open");
+      const d = openDialog();
+      if (!d || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+      e.preventDefault();
+      showPhoto(d, Number(d.dataset.idx) + (e.key === "ArrowLeft" ? -1 : 1));
+    });
+
+    // never swap pages with the browser in modal mode
+    document.addEventListener("astro:before-swap", () => openDialog()?.close());
+
+    // /projects#seamor (or an old anchor such as #serial-gripper) opens that case study
+    function openFromHash() {
+      const key = decodeURIComponent(location.hash.slice(1));
+      if (key) openCase(document.querySelector<HTMLDialogElement>(`dialog.dlg98[data-keys~="${CSS.escape(key)}"]`));
+    }
+    window.addEventListener("hashchange", openFromHash);
+
+    document.addEventListener("astro:page-load", () => {
+      const filter = document.getElementById("pj-filter") as HTMLSelectElement | null;
+      if (!filter) return;
+      applyFilter(filter.value); // the browser may restore a non-default select value
+      openFromHash();
     });
   </script>
 </BaseLayout>
