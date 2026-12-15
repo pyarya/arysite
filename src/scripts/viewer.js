@@ -10,8 +10,9 @@ document.addEventListener('astro:page-load', () => {
         viewerImg.src = img.src;
         viewerImg.alt = img.alt;
         const desc = card.dataset.description || '';
-        viewerMeta.innerHTML = `${card.dataset.id || ''}<br>${
-          card.dataset.date || ''}<br><br>${desc}`;
+        // a small 98.css window: the piece's id in the title bar, date and description in the body
+        viewerMeta.innerHTML = `<div class="title-bar"><div class="title-bar-text">${card.dataset.id || ''}</div></div>` +
+          `<div class="window-body"><p class="meta-date">${card.dataset.date || ''}</p>${desc ? `<p class="prose">${desc}</p>` : ''}</div>`;
         requestAnimationFrame(() => viewer.classList.add('open'));
       });
     });
