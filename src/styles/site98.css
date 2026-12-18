@@ -111,7 +111,23 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 
 /* home hero: one window centred on the desktop */
 .hero98{flex:1;display:flex;align-items:center;justify-content:center;padding:4vh 0}
+.hero98{flex-wrap:wrap;align-content:center;gap:16px}
 .hero98 .window{width:min(640px,100%)}
+.hero98 .np98{width:min(224px,100%);align-self:center}
+.np-body{margin:8px}
+.np-song{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;font-size:12px}
+.np-song img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;margin-bottom:4px;box-shadow:inset -1px -1px #fff,inset 1px 1px #808080}
+.np-song b,.np-song span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.np-song:hover b{text-decoration:underline}
+.np-me{display:inline-block;margin-top:6px;font-size:11px}
+/* side by side on wide screens: the player takes the Welcome window's height (contain:size stops it
+   setting the row height) and its art shrinks to fit */
+@media (min-width:900px) and (orientation:landscape){
+  .hero98{align-items:stretch}
+  .hero98 .np98{width:158px;align-self:stretch;position:relative;top:90px;contain:size;display:flex;flex-direction:column}
+  .np-body,.np-song{flex:1;min-height:0;display:flex;flex-direction:column}
+  .np-song img{flex:1;min-height:0;aspect-ratio:auto}
+}
 .hero98 .title-bar{cursor:default;user-select:none;touch-action:none}
 .hero98 .page-body{text-align:center;margin:18px 22px 16px}
 .hero98 .mag{font-size:96px;margin:6px 0 14px}
@@ -161,6 +177,7 @@ dialog.dlg98{width:100%;height:100%;max-height:none;margin:0}
 @media (prefers-reduced-motion:no-preference){
   .startmenu98:popover-open{animation:menu98-unroll .2s ease-out}
   .hero98 .window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
+  .hero98 .np98{animation-delay:.12s}
   /* one after another; --i sets the order */
   .pop98{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*90ms) both}
 }
