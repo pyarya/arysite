@@ -1,0 +1,48 @@
+# Sveltia CMS. Sign in with a fine-grained GitHub token (this repo, Contents: read and write).
+# Every save is a commit to main, so one Cloudflare build per save.
+backend:
+  name: github
+  repo: pyarya/arysite
+  branch: main
+  commit_messages:
+    create: 'Add {{collection}} "{{slug}}"'
+    update: 'Update {{collection}} "{{slug}}"'
+    delete: 'Delete {{collection}} "{{slug}}"'
+    uploadMedia: 'Upload "{{path}}"'
+
+media_folder: public/images
+public_folder: /images
+
+media_libraries:
+  default:
+    config:
+      transformations:
+        # resized and re-encoded in the browser, which also strips EXIF (GPS included)
+        raster_image:
+          format: webp
+          quality: 85
+          width: 3000
+          height: 3000
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: media
+    label: Art & photos
+    label_singular: Piece
+    folder: src/content/media
+    create: true
+    identifier_field: id
+    slug: '{{slug}}'
+    # images go next to the entries, written as ./art/x.webp like the existing ones
+    media_folder: art
+    public_folder: ./art
+    sortable_fields: [date, id]
+    summary: '{{id}} ({{date}})'
+    fields:
+      - { name: id, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: image, label: Image, widget: image }
+      - { name: alt, label: Alt text, widget: string, required: false }
+      - { name: description, label: Caption, widget: text, required: false }

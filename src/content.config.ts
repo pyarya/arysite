@@ -35,7 +35,7 @@ const images = defineCollection({
   schema: ({ image }) =>
     z.object({
       id: z.string(),
-      date: z.date(),
+      date: z.coerce.date(),
       description: z.string().optional(),
       image: image(),
       alt: z.string().optional(),
