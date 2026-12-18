@@ -151,9 +151,23 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
    setting the row height) and its art shrinks to fit */
 @media (min-width:900px) and (orientation:landscape){
   .hero98{align-items:stretch}
-  .hero98 .np98{width:158px;align-self:stretch;position:relative;top:90px;contain:size;display:flex;flex-direction:column}
+  .hero98 .np98{width:158px;align-self:stretch;position:relative;top:90px;contain:size;display:flex;flex-direction:column;margin-bottom:70px} /* skip the icon row (54px + 16px gap) so it matches Welcome */
   .np-body,.np-song{flex:1;min-height:0;display:flex;flex-direction:column}
   .np-song img{flex:1;min-height:0;aspect-ratio:auto}
+}
+/* desktop-style shortcut icons in a row under the Welcome window */
+.col98{display:flex;flex-direction:column;gap:16px;width:min(640px,100%)}
+.col98 .window{width:100%}
+.desk98{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 4px;height:auto}
+.desk98 a{width:64px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;color:#fff;text-decoration:none;text-align:center;font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:12px;-webkit-font-smoothing:auto;text-shadow:1px 1px #000}
+.desk98 img{width:32px;height:32px;image-rendering:pixelated}
+.desk98 a:focus-visible,.desk98 a:active{outline:1px dotted #fff;background:#00008080}
+/* phone: icons in a column to the right of the player (col98 dissolves so all three share the flex row) */
+@media (max-width:720px){
+  .hero98{column-gap:10px}
+  .col98{display:contents}
+  .hero98 .np98{order:1;flex:1 1 140px;min-width:0;max-width:224px}
+  .desk98{order:2;flex-direction:column;flex-wrap:nowrap;gap:6px}
 }
 .hero98 .title-bar{cursor:default;user-select:none;touch-action:none}
 .hero98 .page-body{text-align:center;margin:18px 22px 16px}

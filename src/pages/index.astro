@@ -6,16 +6,25 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
 
 <BaseLayout PageTitle="home">
   <div class="hero98">
-    <Window title="Welcome">
-      <h1 class="mag">AryaN</h1>
-      <div class="prose">
-        <p>
-          Hi!! Welcome to my website! I'm an EE student @ the <a href="https://www.ualberta.ca">University of Alberta</a>.
-          Some of my interests include <a href="/art">art</a>, photography and <a href="https://arvp.org">robotics!</a>
-          Thanks for visiting!
-        </p>
-      </div>
-    </Window>
+    <div class="col98">
+      <Window title="Welcome">
+        <h1 class="mag">AryaN</h1>
+        <div class="prose">
+          <p>
+            Hi!! Welcome to my website! I'm an EE student @ the <a href="https://www.ualberta.ca">University of Alberta</a>.
+            Some of my interests include <a href="/art">art</a>, photography and <a href="https://arvp.org">robotics!</a>
+            Thanks for visiting!
+          </p>
+        </div>
+      </Window>
+      <nav class="desk98" aria-label="Desktop">
+        <a href="/projects"><img src="/images/icons/projects_folder.png" alt="" />Projects</a>
+        <a href="/posts"><img src="/images/icons/folder.png" alt="" />Posts</a>
+        <a href="/art"><img src="/images/icons/frame_web-0.png" alt="" />Art</a>
+        <a href="/about"><img src="/images/icons/write_card_phone.png" alt="" />Contact</a>
+        <a href="/Aryan_Aryal_Resume.pdf" class="resume" target="_blank" rel="noopener"><img src="/images/icons/certificate_seal.png" alt="" />Resume.pdf</a>
+      </nav>
+    </div>
     <Window title="Now Playing" class="np98" bodyClass="np-body" aria-live="polite">
       <a id="np-song" class="np-song" href={SPOTIFY} target="_blank" rel="noopener">
         <img id="np-art" src="/images/misc/icon.png" alt="" width="200" height="200" />
