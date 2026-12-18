@@ -5,7 +5,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Window from '../components/Window.astro';
 import { getCollection } from 'astro:content';
 import ArtCard from '../components/ArtCard.astro';
-import { Masonry } from 'astro-masonry';
 const pieces = await getCollection('media');
 const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
@@ -14,9 +13,14 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
   <Window title="Art" close="/">
     <h1 class="mag" id="art-title" style="text-align: center">{[..."art!"].map((ch) => <span>{ch}</span>)}</h1>
     <div class="prose"><p>My art and photos.</p></div>
-    <Masonry breakpointCols={{ default: 3, 1100: 2, 500: 1 }} class="art-grid">
+    <div class="art-filter" role="group" aria-label="Show">
+      <button type="button" data-kind-filter="" aria-pressed="true">All</button>
+      <button type="button" data-kind-filter="art" aria-pressed="false">Art</button>
+      <button type="button" data-kind-filter="photo" aria-pressed="false">Photos</button>
+    </div>
+    <div class="art-grid">
       {sorted.map((piece) => <ArtCard piece={piece} />)}
-    </Masonry>
+    </div>
   </Window>
   <div id="viewer" class="image-viewer">
     <span class="close">&times;</span>
@@ -25,6 +29,38 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
   </div>
   <script src="../scripts/viewer.js"></script>
   <script>
+    // masonry: shown cards dealt left to right into columns, newest first; rebuilt on filter and on column-count change
+    let cards: HTMLElement[] = [];
+    let cols = 0;
+    function layout(force = false) {
+      const grid = document.querySelector<HTMLElement>(".art-grid");
+      if (!grid) return;
+      const n = innerWidth <= 500 ? 1 : innerWidth <= 1100 ? 2 : 3;
+      if (n === cols && !force) return;
+      cols = n;
+      const kind = new URLSearchParams(location.search).get("kind") || "";
+      const columns = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: "art-col" }));
+      cards.filter((c) => !kind || c.dataset.kind === kind).forEach((c, i) => columns[i % n].append(c));
+      grid.replaceChildren(...columns);
+      grid.classList.add("ready");
+      document.querySelectorAll<HTMLElement>("[data-kind-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kindFilter === kind)));
+    }
+    document.addEventListener("astro:page-load", () => {
+      cards = [...document.querySelectorAll<HTMLElement>(".art-grid .art-card")];
+      cols = 0;
+      layout();
+    });
+    addEventListener("resize", () => layout());
+    document.addEventListener("click", (e) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-kind-filter]");
+      if (!b) return;
+      const url = new URL(location.href);
+      if (b.dataset.kindFilter) url.searchParams.set("kind", b.dataset.kindFilter);
+      else url.searchParams.delete("kind");
+      history.replaceState(history.state, "", url);
+      layout(true);
+    });
+
     // one random colour per letter on every visit, as the original art title did (in the browser, not at build time)
     // dark ones are at least 4.5:1 against the silver window; the last two are the original site's red and blue
     const COLORS = ["#9a001b", "#000080", "#6a1b9a", "#005826", "#00535e", "#7a3a00", "#99004d", "#0033aa", "#eb475d", "hsl(234 80% 60%)"];

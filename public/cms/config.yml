@@ -43,6 +43,7 @@ collections:
     fields:
       - { name: id, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: kind, label: Kind, widget: select, options: [art, photo], default: photo }
       - { name: image, label: Image, widget: image }
       - { name: alt, label: Alt text, widget: string, required: false }
       - { name: description, label: Caption, widget: text, required: false }

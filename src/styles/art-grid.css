@@ -1,3 +1,23 @@
+.art-filter {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 8px 0 4px;
+}
+/* 98.css has no toggle state: a pressed filter keeps the :active sunken look */
+.art-filter button[aria-pressed="true"] {
+  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px grey;
+  font-weight: bold;
+}
+/* before the script runs (or without JS), plain CSS columns */
+.art-grid:not(.ready) {
+  display: block;
+  columns: 3 260px;
+}
+.art-col {
+  flex: 1;
+  min-width: 0;
+}
 .art-grid {
   display: flex;
   column-gap: 1rem;

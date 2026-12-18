@@ -39,6 +39,7 @@ const images = defineCollection({
       description: z.string().optional(),
       image: image(),
       alt: z.string().optional(),
+      kind: z.enum(["art", "photo"]).default("photo"), // the iPhone Shortcut only posts photos
     }),
 });
 
