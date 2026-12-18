@@ -17,3 +17,28 @@ import Window from '../components/Window.astro';
     </Window>
   </div>
 </BaseLayout>
+
+<script>
+  // Drag the Welcome window by its title bar, like a real window.
+  document.addEventListener('astro:page-load', () => {
+    const win = document.querySelector<HTMLElement>('.hero98 .window');
+    const bar = win?.querySelector<HTMLElement>('.title-bar');
+    if (!win || !bar) return;
+    let x = 0, y = 0;
+    bar.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || (e.target as Element).closest('button')) return;
+      const r = win.getBoundingClientRect();
+      const left = r.left - x, top = r.top - y; // untranslated position
+      const sx = e.clientX - x, sy = e.clientY - y;
+      bar.setPointerCapture(e.pointerId);
+      const move = (e: PointerEvent) => {
+        // keep at least part of the title bar on screen, below the sticky taskbar
+        x = Math.min(Math.max(e.clientX - sx, 60 - left - r.width), innerWidth - left - 60);
+        y = Math.min(Math.max(e.clientY - sy, 46 - top), innerHeight - top - 30);
+        win.style.translate = `${x}px ${y}px`;
+      };
+      bar.addEventListener('pointermove', move);
+      bar.addEventListener('lostpointercapture', () => bar.removeEventListener('pointermove', move), { once: true });
+    });
+  });
+</script>

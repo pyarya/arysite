@@ -12,7 +12,7 @@ const at = (i: number) => projects[(i + total) % total];
 ---
 
 <BaseLayout PageTitle="projects">
-  <Window title="Projects">
+  <Window title="Projects" close="/" class="pop98" style="--i: 0">
     <div class="intro98">
     <div>
     <div class="big">Aryan Aryal</div>
@@ -53,7 +53,7 @@ const at = (i: number) => projects[(i + total) % total];
 
   <div class="grid98" id="pj-icons">
     {projects.map((p, k) => (
-      <article class="window card98" id={p.slug} data-tags={p.tags.join(",")}>
+      <article class="window card98 pop98" style={`--i: ${k + 1}`} id={p.slug} data-tags={p.tags.join(",")}>
         <div class="title-bar"><h2 class="title-bar-text" style="margin: 0; font-size: inherit">{p.title}</h2></div>
         <div class="window-body">
           <button type="button" class="sunk" aria-label={`Open case study: ${p.title}`} data-open={p.slug}>
@@ -74,7 +74,7 @@ const at = (i: number) => projects[(i + total) % total];
     ))}
   </div>
 
-  <Window title="Projects - Details" id="pj-details" hidden>
+  <Window title="Projects - Details" close="/" id="pj-details" class="pop98" style="--i: 1" hidden>
     <div class="sunken-panel list98 table98" style="height: auto; width: 100%">
       <table style="width: 100%">
         <thead>
@@ -224,7 +224,9 @@ const at = (i: number) => projects[(i + total) % total];
     }
 
     function setView(view: string) {
-      document.getElementById("pj-icons")!.hidden = view !== "icons";
+      const grid = document.getElementById("pj-icons")!;
+      if (view === "icons" && grid.hidden) grid.querySelectorAll("article").forEach((a) => a.classList.add("pop98")); // replay the pop-up
+      grid.hidden = view !== "icons";
       document.getElementById("pj-details")!.hidden = view !== "details";
       document.querySelectorAll<HTMLElement>("[data-view]").forEach((b) => {
         b.classList.toggle("on", b.dataset.view === view);
@@ -265,8 +267,25 @@ const at = (i: number) => projects[(i + total) % total];
 
     document.addEventListener("change", (e) => {
       const t = e.target as HTMLSelectElement;
-      if (t.id === "pj-filter") applyFilter(t.value);
+      if (t.id === "pj-filter") animateFilter(t.value);
     });
+
+    // filtered-out cards minimize away, kept ones slide into place, returning ones restore
+    function animateFilter(tag: string) {
+      const cards = [...document.querySelectorAll<HTMLElement>("#pj-icons article")];
+      if (!document.startViewTransition || document.getElementById("pj-icons")!.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return applyFilter(tag);
+      cards.forEach((c) => {
+        c.classList.remove("pop98"); // its own pop-up would run twice inside the transition
+        c.style.viewTransitionName = `pj-${c.id}`;
+        c.style.viewTransitionClass = "pjcard";
+      });
+      const root = document.documentElement;
+      root.classList.add("vt-filter");
+      document.startViewTransition(() => applyFilter(tag)).finished.finally(() => {
+        root.classList.remove("vt-filter");
+        cards.forEach((c) => (c.style.viewTransitionName = c.style.viewTransitionClass = ""));
+      });
+    }
 
     document.addEventListener("keydown", (e) => {
       const d = openDialog();

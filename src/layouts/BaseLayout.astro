@@ -5,6 +5,10 @@ import Taskbar from '../components/Taskbar.astro';
 import Footer from '../components/Footer.astro';
 
 const { PageTitle } = Astro.props;
+// Win98-style page change: old page fades out, new one rises like un-minimizing
+const open98 = { name: 'win98-open', duration: '.4s', easing: 'cubic-bezier(.2,.8,.2,1)', fillMode: 'both' };
+const close98 = { name: 'win98-close', duration: '.15s', easing: 'ease-in', fillMode: 'both' };
+const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close98, new: open98 } };
 ---
 
 <html lang="en">
@@ -19,9 +23,14 @@ const { PageTitle } = Astro.props;
 	</head>
 	<body>
 		<Taskbar />
-		<main class="wrap98">
+		<main class="wrap98" transition:animate={win98}>
 			<slot />
 			<Footer />
 		</main>
+		<script>
+			// hourglass while the next page loads
+			document.addEventListener('astro:before-preparation', () => document.documentElement.classList.add('busy98'));
+			document.addEventListener('astro:after-swap', () => document.documentElement.classList.remove('busy98'));
+		</script>
 	</body>
 </html>
