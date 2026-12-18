@@ -5,6 +5,7 @@ import rf1 from "../assets/projects/rf-1-bare.jpg";
 import rf2 from "../assets/projects/rf-2-assembled.jpg";
 import rf3 from "../assets/projects/rf-3-assembled-top.jpg";
 import rf4 from "../assets/projects/rf-4-final.jpg";
+import rf4Wide from "../assets/projects/rf-4-final-wide.jpg";
 import rf5 from "../assets/projects/rf-5-vna.jpg";
 import rfSch from "../assets/projects/rf-sch.png";
 import rfSmith from "../assets/projects/rf-smith.png";
@@ -62,6 +63,8 @@ export interface Project {
   photos: Pic[];
   /** Index into photos for the tile. */
   cover: number;
+  /** Tile image when the cover photo crops badly to the tile's 4:3. */
+  thumb?: ImageMetadata;
   stats: { value: string; label: string }[];
   tech: string[];
   /** Path to a PDF write-up in public/. */
@@ -92,6 +95,7 @@ export const projects: Project[] = [
       { src: rf5, caption: "VNA: 16.0 dB gain at 2.5 GHz", alt: "VNA trace of S11, S21 and S22 from 1 to 6 GHz" },
     ],
     cover: 8,
+    thumb: rf4Wide,
     stats: [
       { value: "16.0 dB", label: "measured gain" },
       { value: "2.5 GHz", label: "centre freq" },

@@ -58,7 +58,7 @@ const at = (i: number) => projects[(i + total) % total];
         <div class="window-body">
           <button type="button" class="sunk" aria-label={`Open case study: ${p.title}`} data-open={p.slug}>
             <span class="ph">
-              <Image src={p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
+              <Image src={p.thumb ?? p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
             </span>
           </button>
           <div class="hint">Fig. {k + 1} - click the picture to open the case study</div>
