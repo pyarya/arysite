@@ -27,11 +27,14 @@ media_libraries:
 output:
   omit_empty_optional_fields: true
 
+# Art and Photos are two views of src/content/media, split by `kind`.
+# Photos also lists entries with no kind: the iPhone Shortcut doesn't write one, and the site counts them as photos.
 collections:
-  - name: media
-    label: Art & photos
-    label_singular: Piece
+  - name: art
+    label: Art
+    label_singular: Art piece
     folder: src/content/media
+    filter: { field: kind, value: art }
     create: true
     identifier_field: id
     slug: '{{slug}}'
@@ -43,7 +46,27 @@ collections:
     fields:
       - { name: id, label: Title, widget: string }
       - { name: date, label: Date, widget: datetime, time_format: false, format: YYYY-MM-DD }
-      - { name: kind, label: Kind, widget: select, options: [art, photo], default: photo }
+      - { name: kind, widget: hidden, default: art }
+      - { name: image, label: Image, widget: image }
+      - { name: alt, label: Alt text, widget: string, required: false }
+      - { name: description, label: Caption, widget: text, required: false }
+
+  - name: photos
+    label: Photos
+    label_singular: Photo
+    folder: src/content/media
+    filter: { field: kind, value: [photo, null] }
+    create: true
+    identifier_field: id
+    slug: '{{slug}}'
+    media_folder: photos
+    public_folder: ./photos
+    sortable_fields: [date, id]
+    summary: '{{id}} ({{date}})'
+    fields:
+      - { name: id, label: Title, widget: string }
+      - { name: date, label: Date, widget: datetime, time_format: false, format: YYYY-MM-DD }
+      - { name: kind, widget: hidden, default: photo }
       - { name: image, label: Image, widget: image }
       - { name: alt, label: Alt text, widget: string, required: false }
       - { name: description, label: Caption, widget: text, required: false }
