@@ -40,13 +40,23 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
       cols = n;
       const kind = new URLSearchParams(location.search).get("kind") || "";
       const columns = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: "art-col" }));
-      cards.filter((c) => !kind || c.dataset.kind === kind).forEach((c, i) => columns[i % n].append(c));
+      // each card goes to the shortest column so far, measured from the img's width/height attributes (known before load);
+      // 0.05 per card is roughly its margin and border as a fraction of column width
+      const heights = new Array(n).fill(0);
+      cards.filter((c) => !kind || c.dataset.kind === kind).forEach((c) => {
+        const img = c.querySelector("img");
+        const h = (img ? +img.getAttribute("height")! / +img.getAttribute("width")! || 1 : 1) + 0.05;
+        const i = heights.indexOf(Math.min(...heights));
+        columns[i].append(c);
+        heights[i] += h;
+      });
       grid.replaceChildren(...columns);
       grid.classList.add("ready");
       document.querySelectorAll<HTMLElement>("[data-kind-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kindFilter === kind)));
     }
     document.addEventListener("astro:page-load", () => {
       cards = [...document.querySelectorAll<HTMLElement>(".art-grid .art-card")];
+      cards.forEach((c, i) => (c.dataset.i = String(i))); // date order, for the viewer's arrow keys
       cols = 0;
       layout();
     });

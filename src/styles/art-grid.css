@@ -58,11 +58,3 @@
 }
 
 .art-card img { cursor: pointer; }
-
-
-@media (min-width: 600px) {
-  .art-grid { column-count: 2; }
-}
-@media (min-width: 900px) {
-  .art-grid { column-count: 3; }
-}
