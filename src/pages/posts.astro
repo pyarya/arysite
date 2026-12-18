@@ -10,28 +10,69 @@ const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags)));
 ---
 
 <BaseLayout PageTitle="posts">
-  <Window title="Posts" close="/">
-    <div class="prose"><p>A collection of some things I've written down, mostly rambling, random projects, and tutorials.</p></div>
-    <fieldset>
-      <legend>Filter</legend>
-      <div class="groups" style="margin: 0">
+  <Window title="Mail" close="/" bodyClass="mail98">
+    <div class="mailbar98" role="toolbar" aria-label="Mail">
+      <button type="button" data-go="-1" disabled><span aria-hidden="true">▲</span>Previous</button>
+      <button type="button" data-go="1"><span aria-hidden="true">▼</span>Next</button>
+      <i class="msep"></i>
+      <button type="button" data-go="open" disabled><span aria-hidden="true">✉</span>Open</button>
+      <i class="msep"></i>
+      <div class="mtags" role="group" aria-label="Filter by tag">
         {allTags.map((tag) => <button type="button" class="tag-filter" data-tag={tag} aria-pressed="false">{tag}</button>)}
       </div>
-    </fieldset>
-    <div class="sunken-panel list98 table98" style="height: auto; width: 100%; margin-top: 10px">
-      <table style="width: 100%">
-        <thead><tr><th>Name</th><th>Date</th><th class="hide-sm">Tags</th></tr></thead>
+    </div>
+    <h1 class="inbox98">Inbox</h1>
+    <div class="sunken-panel list98 table98 inbox-list">
+      <table>
+        <thead><tr><th class="ic"><span class="sr">Read</span></th><th class="from hide-sm">From</th><th>Subject</th><th class="rcv">Received</th></tr></thead>
         <tbody>
           {posts.map((post) => (
-            <tr class="post-row" data-tags={post.data.tags.join(",")}>
-              <td><a href={`/posts/${post.id}/`}>{post.data.title}</a></td>
-              <td>{post.data.pubDate.toISOString().slice(0, 10)}</td>
-              <td class="hide-sm">{post.data.tags.join(", ")}</td>
+            <tr class="post-row" data-open data-id={post.id} data-tags={post.data.tags.join(",")}>
+              <td class="ic"></td>
+              <td class="from hide-sm">{post.data.author}</td>
+              <td class="subj"><a href={`/posts/${post.id}/`}>{post.data.title}</a> <span>— {post.data.description}</span></td>
+              <td class="rcv">{post.data.pubDate.toISOString().slice(2, 10)}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    <div class="status-bar" slot="status">
+      <p class="status-bar-field" data-unread>{posts.length} message(s)</p>
+    </div>
   </Window>
   <script src="../scripts/tagfilter.js"></script>
+  <script>
+    document.addEventListener('astro:page-load', () => {
+      const rows = [...document.querySelectorAll<HTMLTableRowElement>('.inbox-list .post-row')];
+      if (!rows.length) return;
+      const read = new Set<string>(JSON.parse(localStorage.getItem('read98') ?? '[]'));
+      const paint = () => {
+        rows.forEach((r) => r.classList.toggle('unread', !read.has(r.dataset.id!)));
+        document.querySelector('[data-unread]')!.textContent = `${rows.length} message(s), ${rows.filter((r) => !read.has(r.dataset.id!)).length} unread`;
+      };
+      paint();
+      rows.forEach((r) => {
+        r.addEventListener('click', (e) => { if (!(e.target as Element).closest('a')) r.querySelector('a')!.click(); });
+      });
+
+      // Previous / Next walk the visible rows, Open opens the selected one
+      let sel = -1;
+      const prev = document.querySelector<HTMLButtonElement>('[data-go="-1"]')!;
+      const open = document.querySelector<HTMLButtonElement>('[data-go="open"]')!;
+      document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => {
+        const vis = rows.filter((r) => !r.hidden);
+        if (!vis.length) return;
+        if (b.dataset.go === 'open') return rows[sel]?.querySelector('a')!.click();
+        let i = vis.indexOf(rows[sel]) + Number(b.dataset.go);
+        i = Math.max(0, Math.min(vis.length - 1, i));
+        rows[sel]?.classList.remove('sel');
+        sel = rows.indexOf(vis[i]);
+        vis[i].classList.add('sel');
+        vis[i].scrollIntoView({ block: 'nearest' });
+        prev.disabled = i === 0;
+        open.disabled = false;
+      }));
+    });
+  </script>
 </BaseLayout>

@@ -13,4 +13,13 @@ const { frontmatter } = Astro.props;
     </article>
     <p><a href="/posts">&lt; Back to posts</a></p>
   </Window>
+  <script>
+    // opening a post marks it read in the /posts inbox
+    document.addEventListener('astro:page-load', () => {
+      const id = decodeURIComponent(location.pathname.split('/')[2] ?? '');
+      if (!location.pathname.startsWith('/posts/') || !id) return;
+      const read = new Set<string>(JSON.parse(localStorage.getItem('read98') ?? '[]'));
+      localStorage.setItem('read98', JSON.stringify([...read.add(id)]));
+    });
+  </script>
 </BaseLayout>
