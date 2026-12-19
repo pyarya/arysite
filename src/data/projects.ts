@@ -33,6 +33,10 @@ import chairMotor from "../assets/projects/chair-motor.png";
 import chairInternals from "../assets/projects/chair-internals.png";
 import morseBreadboard from "../assets/projects/morse-breadboard.png";
 import morseSchematic from "../assets/projects/morse-schematic.png";
+import iffPcb3d from "../assets/projects/iff-pcb-3d.png";
+import iffPcb3dThumb from "../assets/projects/iff-pcb-3d-thumb.png";
+import iffHfss from "../assets/projects/iff-hfss.png";
+import iffPcb2d from "../assets/projects/iff-pcb-2d.png";
 
 export interface Pic {
   src: ImageMetadata;
@@ -259,6 +263,105 @@ export const projects: Project[] = [
               "Voltage and current monitoring",
               "Updated MCU",
               "Connector moved so the board fits in the housing",
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    slug: "iff-capstone",
+    title: "Covert IFF System for Infantry",
+    context: "ECE 490 Capstone · DRDC Valcartier, Sept 2026 – Apr 2027",
+    status: "wip",
+    tags: ["rf", "pcb design", "embedded"],
+    summary:
+      "A covert identify-friend-or-foe system: a rifle-mounted interrogator challenges a worn transponder over ultra-wideband radio. Encryption stops forged replies, and timing the round trip at the speed of light stops relayed ones, using the same radio.",
+    photos: [
+      { src: iffPcb3d, caption: "Main board, 3D render (order goes in January)" },
+      { src: iffHfss, caption: "Stacked-patch pair in HFSS with its azimuth gain" },
+      { src: iffPcb2d, caption: "Main board layout, top and bottom copper" },
+    ],
+    cover: 0,
+    thumb: iffPcb3dThumb,
+    stats: [
+      { value: "50 m", label: "relay cutoff by round-trip time" },
+      { value: "4% → 7.7%", label: "bandwidth, plain vs stacked patch" },
+      { value: "3", label: "patch lengths built to tune on the VNA" },
+    ],
+    tech: ["Murata Type 2AB (QM33120W + nRF52840)", "UWB", "Ansys HFSS", "Altium", "AES-128-CCM", "PDoA", "Python"],
+    tabs: [
+      {
+        name: "Overview",
+        sections: [
+          {
+            heading: "Problem",
+            text: "Passive markers like infrared patches stopped being covert once night vision became common. DRDC Valcartier asked for an active system that tells a soldier whether the person they're aiming at is a friend, at 30 m or more, without giving either of them away.",
+          },
+          {
+            heading: "The simple part that does the most",
+            text: "Encryption can stop a forged reply, but not a relayed one: an attacker can record a real transponder's reply and repeat it from somewhere else, and the crypto still checks out. Ultra-wideband radio measures how long the round trip takes, and radio can't travel faster than light, so the interrogator rejects any reply that took longer than a transponder 50 m away could have. The same module that carries the encrypted message does the timing, so the relay defence costs no extra hardware.",
+          },
+          {
+            heading: "How it works",
+            items: [
+              "The interrogator only transmits when the trigger is pulled; the transponder sends no beacons and only answers a valid challenge",
+              "Every message is encrypted and authenticated, with a counter and a random challenge so an old reply can't be replayed",
+              "Two antennas on the interrogator compare the reply's phase (PDoA), so replies from outside a ±30° cone are rejected too",
+              "A PPG sensor checks the transponder is actually being worn; if it isn't, the unit locks and stops transmitting",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Decisions & dead ends",
+        sections: [
+          {
+            heading: "Picking the radio",
+            items: [
+              "Started at 5.8 GHz and dropped it: no off-the-shelf hardware, and a custom RF front end would have meant Rogers boards on a $500 budget",
+              "Looked at 2.4 GHz next, then found the Murata Type 2AB, a UWB radio and an nRF52840 with hardware AES in one module. That turned a risky RF design problem into an antenna design problem",
+              "Wear check started as ECG. CDR reviewers pointed out a moving soldier makes ECG too noisy to trust, so it became a PPG sensor read over I2C",
+            ],
+          },
+          {
+            heading: "The antenna",
+            items: [
+              "A plain patch on cheap FR-4 only covers about 4% bandwidth and UWB Channel 5 needs 7.7%. Stacking a second, parasitic patch above it got there without paying for Rogers",
+              "Patches sit 20.4 mm apart, just under half a wavelength at the top of the band, so the phase comparison never gives two possible angles",
+              "The cavity started 46 mm tall. A box that size blocks the sight line on a rifle rail, so it came down to 32 mm. At 28 mm gain fell to 5.0 dBi, so 32 mm is where it stopped",
+              "FR-4's permittivity varies from board to board (4.1-4.5), which moves the band. Instead of trusting one simulated length, three patch lengths were built to pick from on a network analyzer",
+            ],
+          },
+          {
+            heading: "When the tools pushed back",
+            items: [
+              "The student HFSS licence caps the mesh, and the two-patch model needed 74.5k elements. Splitting it down a symmetry plane, solving each half and recombining the results matched a finer mesh within 0.7 dB",
+              "HFSS's parametric sweep disagreed with plain solves by 2-3 dB, so the sweeps became scripted loops of plain solves",
+              "A review of the main board against Murata's hardware guide caught both low-noise amplifiers wired backwards before it was ordered",
+            ],
+          },
+        ],
+      },
+      {
+        name: "Results & my role",
+        sections: [
+          {
+            heading: "Where it stands",
+            items: [
+              "Simulated antenna: S11 of −16.3 dB across Channel 5, 5.7-6.4 dBi gain, sides 15.1-17.4 dB down",
+              "Front-to-back came in at 17.4-19.0 dB against a 20 dB target. It's a miss, recorded as a deviation rather than hidden",
+              "Protocol simulator: 0 of 1000 replayed and 0 of 1000 forged messages accepted, and a relay from 400 m rejected by the timing check",
+              "Main board order goes in January 2027. No firmware yet; next is firmware, tuning the antennas on the VNA, calibrating the phase check, then range and off-axis tests",
+            ],
+          },
+          {
+            heading: "My role",
+            items: [
+              "Ran project management and client meetings",
+              "Designed the challenge–response protocol and built the Python simulator that attacks it with replayed, forged and relayed messages",
+              "Designed the directional antenna in HFSS and did all the RF routing on the main board",
+              "Co-owned the RF link analysis",
             ],
           },
         ],
