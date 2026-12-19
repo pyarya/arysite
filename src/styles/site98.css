@@ -140,6 +140,7 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .tabs98 .sec:last-child{margin-bottom:0}
 .tabs98 .sunken-panel{margin:6px 0;height:auto}
 .tabs98 .sunken-panel table{width:100%}
+.tabs98 .sunken-panel :is(th,td){white-space:normal}
 .quote98{margin:6px 0 0;padding:6px 10px;background:#ffffe1;border:1px solid #000;font-style:italic}
 .dnav98{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
 

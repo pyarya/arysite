@@ -274,22 +274,22 @@ export const projects: Project[] = [
     title: "Covert IFF System for Infantry",
     context: "ECE 490 Capstone · DRDC Valcartier, Sept 2026 – Apr 2027",
     status: "wip",
-    tags: ["rf", "pcb design", "embedded"],
+    tags: ["rf", "antenna design", "pcb design"],
     summary:
-      "A covert identify-friend-or-foe system: a rifle-mounted interrogator challenges a worn transponder over ultra-wideband radio. Encryption stops forged replies, and timing the round trip at the speed of light stops relayed ones, using the same radio.",
+      "A covert identify-friend-or-foe system: a rifle-mounted interrogator challenges a worn transponder over ultra-wideband radio, with encryption stopping forged replies and round-trip timing stopping relayed ones. The interrogator's directional antenna is a stacked patch pair in a metal cavity, which stretches cheap FR-4 from 4% bandwidth to the 7.7% UWB Channel 5 needs.",
     photos: [
+      { src: iffHfss, caption: "Stacked-patch pair in its cavity in HFSS, with the azimuth gain cut" },
       { src: iffPcb3d, caption: "Main board, 3D render (order goes in January)" },
-      { src: iffHfss, caption: "Stacked-patch pair in HFSS with its azimuth gain" },
       { src: iffPcb2d, caption: "Main board layout, top and bottom copper" },
     ],
     cover: 0,
     thumb: iffPcb3dThumb,
     stats: [
-      { value: "50 m", label: "relay cutoff by round-trip time" },
-      { value: "4% → 7.7%", label: "bandwidth, plain vs stacked patch" },
-      { value: "3", label: "patch lengths built to tune on the VNA" },
+      { value: "4% → 7.7%", label: "bandwidth, plain vs stacked" },
+      { value: "5.7–6.4 dBi", label: "simulated gain on Ch5" },
+      { value: "20.4 mm", label: "patch spacing, no aliasing" },
     ],
-    tech: ["Murata Type 2AB (QM33120W + nRF52840)", "UWB", "Ansys HFSS", "Altium", "AES-128-CCM", "PDoA", "Python"],
+    tech: ["Ansys HFSS", "Altium", "Murata Type 2AB (QM33120W + nRF52840)", "UWB Channel 5", "PDoA", "AES-128-CCM", "Python"],
     tabs: [
       {
         name: "Overview",
@@ -314,6 +314,56 @@ export const projects: Project[] = [
         ],
       },
       {
+        name: "Antenna design",
+        sections: [
+          {
+            heading: "What the antenna is for",
+            text: "Canada's UWB rules cap radiated power, so every dB of antenna gain has to come off the transmitter: a bigger antenna can't buy range on the challenge. What the interrogator antenna does decide is angle rejection and covertness. Its two elements have to give a clean phase difference for PDoA, and send as little as possible to the sides and back, where someone could pick it up.",
+          },
+          {
+            heading: "The design",
+            items: [
+              "Two vertically polarized, probe-fed patches on FR-4 sharing one metal cavity, the layout Qorvo uses for its own PDoA antennas",
+              "A plain patch on FR-4 only covers about 4% bandwidth and Channel 5 (6.24-6.74 GHz) needs 7.7%. A parasitic patch on 2.0 mm spacers above each driven patch gets there without paying for Rogers",
+              "An early spec put the patches 46 mm apart, a full wavelength. At that spacing the phase wraps at exactly ±30°: a target at 35° reads as −25.5° and one at 90° reads as dead ahead, so a friend beside you could pass the gate. At 20.4 mm, just under half a wavelength at the top of the band, every angle reads uniquely",
+              "The two patches don't form an array: the radio switches its receiver between them and transmits from one at a time. So each patch has to meet the side and back rejection on its own, which is what the shared cavity is for",
+              "The cavity started 46 mm tall. A box that size blocks the sight line on a rifle rail, so it came down to 32 mm. At 28 mm gain fell to 5.0 dBi, so 32 mm is where it stopped",
+            ],
+          },
+          {
+            heading: "Targets and simulated results",
+            table: {
+              head: ["", "Target", "HFSS"],
+              rows: [
+                ["Match (S11)", "Below −10 dB on Ch5", "−16.3 dB"],
+                ["Gain", "5-8 dBi", "5.7-6.4 dBi"],
+                ["At ±90°", "15 dB down", "15.1-17.4 dB down"],
+                ["Front-to-back", "20 dB", "17.4-19.0 dB (miss)"],
+                ["Patch-to-patch", "Below −15 dB", "About −16 dB"],
+              ],
+            },
+          },
+          {
+            heading: "Simulating it",
+            items: [
+              "HFSS rather than ADS Momentum: Momentum treats the board as infinite layers, so it can't predict the back lobe from a finite ground plane, and front-to-back depends on exactly that",
+              "The student HFSS licence caps the mesh, and the two-patch model needed 74.5k elements. Splitting it down a symmetry plane, solving each half and recombining the results matched a finer mesh within 0.7 dB",
+              "HFSS's parametric sweep disagreed with plain solves by 2-3 dB, so the sweeps became scripted loops of plain solves",
+              "Transmit power is set from the co-polarized (vertical) realized gain, not total gain, so the legal limit holds for what a receiver actually sees",
+            ],
+          },
+          {
+            heading: "Building and tuning it",
+            items: [
+              "FR-4's permittivity varies from board to board (4.1-4.5), which moves the band. Instead of trusting one simulated length, driven patches were made at 9.5, 9.7 and 9.9 mm to pick from on a network analyzer",
+              "Final tuning by hand: trimming 0.1 mm off a patch moves the band up about 50-70 MHz and copper tape moves it down. Both patches get the same trim, or the phase comparison goes off",
+              "There's no anechoic chamber, so the pattern is measured on a turntable with time-gated S21 on the VNA to strip out wall reflections, and gain comes from the three-antenna method, which solves for each antenna's gain without a reference horn",
+              "Backup: two quarter-wave monopoles in a brass trough, cheaper and easier to tune but with less gain and weaker side rejection. If no patch length passes by mid-January, the switch happens then, so there is still time to calibrate and field test",
+            ],
+          },
+        ],
+      },
+      {
         name: "Decisions & dead ends",
         sections: [
           {
@@ -325,19 +375,8 @@ export const projects: Project[] = [
             ],
           },
           {
-            heading: "The antenna",
+            heading: "Caught before ordering",
             items: [
-              "A plain patch on cheap FR-4 only covers about 4% bandwidth and UWB Channel 5 needs 7.7%. Stacking a second, parasitic patch above it got there without paying for Rogers",
-              "Patches sit 20.4 mm apart, just under half a wavelength at the top of the band, so the phase comparison never gives two possible angles",
-              "The cavity started 46 mm tall. A box that size blocks the sight line on a rifle rail, so it came down to 32 mm. At 28 mm gain fell to 5.0 dBi, so 32 mm is where it stopped",
-              "FR-4's permittivity varies from board to board (4.1-4.5), which moves the band. Instead of trusting one simulated length, three patch lengths were built to pick from on a network analyzer",
-            ],
-          },
-          {
-            heading: "When the tools pushed back",
-            items: [
-              "The student HFSS licence caps the mesh, and the two-patch model needed 74.5k elements. Splitting it down a symmetry plane, solving each half and recombining the results matched a finer mesh within 0.7 dB",
-              "HFSS's parametric sweep disagreed with plain solves by 2-3 dB, so the sweeps became scripted loops of plain solves",
               "A review of the main board against Murata's hardware guide caught both low-noise amplifiers wired backwards before it was ordered",
             ],
           },
@@ -350,17 +389,19 @@ export const projects: Project[] = [
             heading: "Where it stands",
             items: [
               "Simulated antenna: S11 of −16.3 dB across Channel 5, 5.7-6.4 dBi gain, sides 15.1-17.4 dB down",
-              "Front-to-back came in at 17.4-19.0 dB against a 20 dB target. It's a miss, recorded as a deviation rather than hidden",
+              "Front-to-back came in at 17.4-19.0 dB against a 20 dB target. It's a miss, recorded as a deviation rather than hidden, and the firmware backs it up by rejecting replies that arrive much weaker than the measured range predicts, which is what a reply from behind looks like",
+              "Antenna boards are made in all three lengths; the cavity is next, then tuning on the VNA in January",
               "Protocol simulator: 0 of 1000 replayed and 0 of 1000 forged messages accepted, and a relay from 400 m rejected by the timing check",
-              "Main board order goes in January 2027. No firmware yet; next is firmware, tuning the antennas on the VNA, calibrating the phase check, then range and off-axis tests",
+              "Main board order goes in January 2027. No firmware yet; after the antennas come firmware, calibrating the phase check, then range and off-axis tests",
             ],
           },
           {
             heading: "My role",
             items: [
-              "Ran project management and client meetings",
+              "Designed the interrogator's directional antenna: the stacked-patch-in-cavity design, element spacing, HFSS simulation, the three-length tuning plan and the antenna test plan",
+              "Did all the RF routing on the main board",
               "Designed the challenge–response protocol and built the Python simulator that attacks it with replayed, forged and relayed messages",
-              "Designed the directional antenna in HFSS and did all the RF routing on the main board",
+              "Ran project management and client meetings",
               "Co-owned the RF link analysis",
             ],
           },
