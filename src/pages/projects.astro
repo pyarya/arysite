@@ -235,6 +235,8 @@ const at = (i: number) => projects[(i + total) % total];
     }
 
     document.addEventListener("click", (e) => {
+      // this listener outlives the page (ClientRouter keeps document listeners), so it must not touch other pages' clicks
+      if (!document.getElementById("pj-icons")) return;
       const t = e.target as HTMLElement;
       const open = t.closest<HTMLElement>("[data-open]");
       if (open) {
