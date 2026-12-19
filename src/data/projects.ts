@@ -36,14 +36,11 @@ import morseSchematic from "../assets/projects/morse-schematic.png";
 import iffPcb3d from "../assets/projects/iff-pcb-3d.png";
 import iffPcb3dThumb from "../assets/projects/iff-pcb-3d-thumb.png";
 import iffHfss from "../assets/projects/iff-hfss.png";
-import iffPcb2d from "../assets/projects/iff-pcb-2d.png";
 import iffAntennaBoards from "../assets/projects/iff-antenna-boards.png";
 import iff3dGain from "../assets/projects/iff-3d-gain.png";
 import iffSparams from "../assets/projects/iff-sparams.png";
-import iffAzimuth from "../assets/projects/iff-azimuth.png";
 import iffPdoa from "../assets/projects/iff-pdoa.png";
 import iffCavityStudy from "../assets/projects/iff-cavity-study.png";
-import iffDimensions from "../assets/projects/iff-dimensions.png";
 
 export interface Pic {
   src: ImageMetadata;
@@ -283,18 +280,15 @@ export const projects: Project[] = [
     status: "wip",
     tags: ["rf", "antenna design", "pcb design"],
     summary:
-      "A covert identify-friend-or-foe system: a rifle-mounted interrogator challenges a worn transponder over ultra-wideband radio, with encryption stopping forged replies and round-trip timing stopping relayed ones. The interrogator's directional antenna is a stacked patch pair in a metal cavity, which stretches cheap FR-4 from 4% bandwidth to the 7.7% UWB Channel 5 needs.",
+      "A covert friend-or-foe system: a rifle-mounted interrogator challenges a soldier's transponder over ultra-wideband radio, and only a friend can answer. I designed the interrogator's directional antenna, a stacked patch pair in a metal cavity, and took it from HFSS simulation to fabricated boards.",
     photos: [
-      { src: iffHfss, caption: "Stacked-patch pair in its cavity in HFSS, with the azimuth gain cut" },
-      { src: iff3dGain, caption: "HFSS 3D realized gain at 6.49 GHz, both ports in phase: 9.3 dBi peak, little behind the cavity" },
-      { src: iffSparams, caption: "Per-port S11 and S21 on the rail: L 9.7 mm recentres the band in Channel 5" },
-      { src: iffAzimuth, caption: "Azimuth pattern of one port across Channel 5, with cross-pol" },
-      { src: iffPdoa, caption: "Phase difference between the ports: monotonic over ±60°, steeper than the ideal curve" },
-      { src: iffCavityStudy, caption: "Cavity size study, width × height in mm: 58 × 32 (green) was chosen" },
-      { src: iffDimensions, caption: "Final antenna dimensions, front and side views (mm)" },
-      { src: iffAntennaBoards, caption: "Antenna board layout: driven board (left), parasitic board (right), mm", alt: "Dimensioned top views of the 58 by 32 mm driven and parasitic antenna boards, with patch corners, probe feeds and spacer holes" },
-      { src: iffPcb3d, caption: "Main board, 3D render (order goes in January)" },
-      { src: iffPcb2d, caption: "Main board layout, top and bottom copper" },
+      { src: iffHfss, caption: "The antenna in HFSS, with its azimuth gain" },
+      { src: iff3dGain, caption: "3D gain at 6.49 GHz: almost nothing goes out the back" },
+      { src: iffSparams, caption: "Match and coupling across UWB Channel 5" },
+      { src: iffPdoa, caption: "Phase difference vs angle: smooth and one-to-one over ±60°" },
+      { src: iffCavityStudy, caption: "Cavity size sweep: 58 × 32 mm (green) won" },
+      { src: iffAntennaBoards, caption: "Antenna board layout, driven (left) and parasitic (right)", alt: "Dimensioned top views of the 58 by 32 mm driven and parasitic antenna boards" },
+      { src: iffPcb3d, caption: "Main board, 3D render" },
     ],
     cover: 0,
     thumb: iffPcb3dThumb,
@@ -303,26 +297,22 @@ export const projects: Project[] = [
       { value: "5.7–6.4 dBi", label: "simulated gain on Ch5" },
       { value: "20.4 mm", label: "patch spacing, no aliasing" },
     ],
-    tech: ["Ansys HFSS", "Altium", "Murata Type 2AB (QM33120W + nRF52840)", "UWB Channel 5", "PDoA", "AES-128-CCM", "Python"],
+    tech: ["Ansys HFSS", "Altium", "Murata Type 2AB (UWB + nRF52840)", "PDoA", "Python"],
     tabs: [
       {
         name: "Overview",
         sections: [
           {
             heading: "Problem",
-            text: "Passive markers like infrared patches stopped being covert once night vision became common. DRDC Valcartier asked for an active system that tells a soldier whether the person they're aiming at is a friend, at 30 m or more, without giving either of them away.",
-          },
-          {
-            heading: "The simple part that does the most",
-            text: "Encryption can stop a forged reply, but not a relayed one: an attacker can record a real transponder's reply and repeat it from somewhere else, and the crypto still checks out. Ultra-wideband radio measures how long the round trip takes, and radio can't travel faster than light, so the interrogator rejects any reply that took longer than a transponder 50 m away could have. The same module that carries the encrypted message does the timing, so the relay defence costs no extra hardware.",
+            text: "Night vision made passive IR markers easy to spot, so they're no longer covert. DRDC Valcartier asked our team for an active system that identifies friends at 30 m or more without giving anyone's position away.",
           },
           {
             heading: "How it works",
             items: [
-              "The interrogator only transmits when the trigger is pulled; the transponder sends no beacons and only answers a valid challenge",
-              "Every message is encrypted and authenticated, with a counter and a random challenge so an old reply can't be replayed",
-              "Two antennas on the interrogator compare the reply's phase (PDoA), so replies from outside a ±30° cone are rejected too",
-              "A PPG sensor checks the transponder is actually being worn; if it isn't, the unit locks and stops transmitting",
+              "Pull the trigger and the rifle unit sends an encrypted challenge. The transponder only answers a valid one and never transmits on its own",
+              "UWB radio times the round trip, so a recorded reply relayed from farther away gets rejected, with no extra hardware",
+              "Two antennas compare the reply's phase, so anyone outside a ±30° cone is rejected too",
+              "We started at 5.8 GHz, then found a Murata module with the UWB radio and processor in one package. That turned a risky RF front-end design into an antenna design problem, which became my part",
             ],
           },
         ],
@@ -331,87 +321,38 @@ export const projects: Project[] = [
         name: "Antenna design",
         sections: [
           {
-            heading: "What the antenna is for",
-            text: "Canada's UWB rules cap radiated power, so every dB of antenna gain has to come off the transmitter: a bigger antenna can't buy range on the challenge. What the interrogator antenna does decide is angle rejection and covertness. Its two elements have to give a clean phase difference for PDoA, and send as little as possible to the sides and back, where someone could pick it up.",
+            heading: "The goal",
+            text: "Transmit power is capped by regulation, so more antenna gain doesn't buy more range. The antenna's real job is pointing: give a clean phase difference between two patches, and leak as little as possible to the sides and back.",
           },
           {
-            heading: "The design",
+            heading: "What I built",
             items: [
-              "Two vertically polarized, probe-fed patches, 20.4 mm apart, in one 58 × 32 mm metal cavity held 5 mm off the Picatinny rail",
-              "A plain patch on FR-4 only covers about 4% bandwidth and Channel 5 (6.24-6.74 GHz) needs 7.7%. A parasitic patch 2.0 mm above each driven patch gets there without paying for Rogers",
-              "It is two plain 2-layer FR-4 boards: a 2.0 mm driven board with the patches on top and ground underneath, and a 1.6 mm parasitic board with its copper facing down. On a 1.8 mm driven board the match only just passes Channel 5, so both thicknesses are deliberate",
-              "An early spec put the patches 46 mm apart, a full wavelength. At that spacing the phase wraps at exactly ±30°: a target at 35° reads as −25.5° and one at 90° reads as dead ahead, so a friend beside you could pass the gate. At 20.4 mm the phase difference is monotonic over ±60° with 25-28° to spare before it folds back",
-              "The two patches don't form an array: the radio switches its receiver between them and transmits from one at a time. So each patch has to meet the side and back rejection on its own, which is what the shared cavity is for",
+              "Two probe-fed patches, 20.4 mm apart, in a 58 × 32 mm metal cavity mounted 5 mm off the rifle rail",
+              "A plain patch on cheap FR-4 only reaches about 4% bandwidth, and UWB Channel 5 needs 7.7%. Stacking a second patch above each one got there without paying for Rogers",
+              "The first spec spaced the patches 46 mm apart, which would make someone at 90° read as straight ahead. At 20.4 mm every angle reads uniquely",
             ],
           },
           {
-            heading: "Sizing the cavity",
+            heading: "How I got there",
             items: [
-              "Wall height: 25 solves of one element, sweeping the wall from 4 to 12 mm against five parasitic lengths. Taller walls cleaned up the sides but hurt front-to-back and the match; 6 mm is the tallest that keeps the sides passing with a usable match. 8 and 10 mm walls on the pair cut gain to 4.7 and 3.6 dBi without helping the sides",
-              "Width: 46 to 70 mm. 58 mm fixed the match and coupling (S21 −17.9 dB); wider bought nothing but size, and 52 mm dropped the sides to 10.9 dB",
-              "Height: 46 mm down to 28 mm. Shorter raised front-to-back from 10.5 to 16.2 dB, but at 28 mm gain fell to 5.0 dBi and coupling failed at −14.8 dB, so 32 mm is where it stopped",
-              "Installed on the rail: a plastic radome shifted the band up 0.3 GHz (Channel 5 S11 −8.2 dB) and a plastic shell dropped the sides to 8.1 dB, so the antenna has neither. The metal rail block actually helps front-to-back, and 5 mm is the smallest standoff that keeps the sides passing",
-              "A ground flange behind the cavity (3, 6, 10 mm) was tried and dropped: front-to-back stayed at 12.8-14.5 dB and gain fell",
+              "Swept the cavity in HFSS: wall height, width, then height. 6 mm walls at 58 × 32 mm gave the best balance of side rejection, front-to-back and match",
+              "Simulated it as it would actually be mounted. A plastic radome detuned the band and a shell ruined the side rejection, so neither made it in",
+              "The full model was too big for the student HFSS licence, so I solved half of it against a symmetry plane and combined the results",
+              "Lengthened the patch to 9.7 mm so it still passes across FR-4's permittivity range, and ordered 9.5 and 9.9 mm boards as backups",
             ],
           },
           {
-            heading: "Targets and simulated results",
+            heading: "Simulated results (per patch)",
             table: {
-              head: ["Per port", "Target", "HFSS"],
+              head: ["", "Target", "HFSS"],
               rows: [
-                ["Match (S11)", "Below −10 dB on Ch5", "−16.3 dB worst"],
+                ["Match (S11)", "Below −10 dB", "−16.3 dB"],
                 ["Gain", "5 dBi or more", "5.7-6.4 dBi"],
-                ["At ±90°", "15 dB down", "15.1-17.4 dB down"],
-                ["Front-to-back", "20 dB", "17.4-19.0 dB (miss)"],
-                ["Patch-to-patch", "Below −15 dB", "−15.3 dB worst"],
-                ["Cross-pol", "15 dB down", "18.7-20.7 dB down"],
-                ["PDoA", "Monotonic, ±60°", "Yes, 25-28° margin"],
+                ["Sides (±90°)", "15 dB down", "15-17 dB"],
+                ["Front-to-back", "20 dB", "17-19 dB (miss)"],
+                ["Phase vs angle", "One-to-one, ±60°", "Yes"],
               ],
             },
-          },
-          {
-            heading: "Simulating it",
-            items: [
-              "HFSS rather than ADS Momentum: Momentum treats the board as infinite layers, so it can't predict the back lobe from a finite ground plane, and front-to-back depends on exactly that",
-              "The full pair needed 74.5k mesh elements, over the student licence cap. So half the pair was solved against a symmetry plane, once as a magnetic wall (ports in phase) and once as an electric wall (ports in anti-phase), and the two were combined per port: S11 = (Γe + Γo)/2, S21 = (Γe − Γo)/2",
-              "The final solves converged on 9-13k elements and agreed with earlier 49k-element runs of the same geometry within 0.7 dB, which doubles as a mesh-independence check",
-              "HFSS's parametric sweep disagreed with plain solves by 2-3 dB, so the sweeps became scripted loops of plain solves",
-              "A half-wavelength air region gave the same front-to-back as the 12 mm one, so the front-to-back miss is real, not a boundary artifact",
-              "The simulated PDoA curve is steeper than the textbook two-point formula near boresight, which helps resolution but means the angle lookup has to use the simulated or measured curve",
-              "Transmit power is set from the co-polarized (vertical) realized gain, not total gain, so the legal limit holds for what a receiver actually sees",
-            ],
-          },
-          {
-            heading: "Building and tuning it",
-            items: [
-              "Permittivity is the biggest build risk. At εr 4.1 the original 9.5 mm patch failed Channel 5 (S11 −8.6 dB). Lengthening it to 9.7 mm passes at εr 4.1, 4.3 and 4.5, which matters because JLCPCB lists its FR-4 at 4.5. Boards at 9.5 and 9.9 mm ride along on the panel as hedges",
-              "Laid out in Altium from exact coordinates, then checked against reference Gerbers generated straight from the simulated dimensions before ordering, since 0.1 mm of patch error moves the band about 50 MHz",
-              "The metal cavity is a 3D-printed sleeve lined with copper tape. Every seam is soldered, and the tape folds onto the bare ground and is soldered all the way round, so it acts as the continuous wall the simulation assumes",
-              "The air gap is set by 2.0 mm nylon spacers, not the print. In simulation anything from 1.8 to 2.2 mm moves S11 by only about 1 dB, so a caliper check is enough",
-              "Expected real-vs-simulated: frequency 2-3% off, band edges 1-3 dB worse, sides and back 2-5 dB worse from cable currents and seams, gain 0.5-1 dB lower (there's 0.6 dB of margin at 6.24 GHz), and a fixed PDoA offset to calibrate out at boresight",
-              "Final tuning by hand: trimming 0.1 mm off a patch moves the band up about 50-70 MHz and copper tape moves it down. Both patches get the same trim, or the phase comparison goes off",
-              "There's no anechoic chamber, so the pattern is measured on a turntable with time-gated S21 on the VNA to strip out wall reflections, and gain comes from the three-antenna method, which solves for each antenna's gain without a reference horn",
-              "Backup: two quarter-wave monopoles in a brass trough, cheaper and easier to tune but with less gain and weaker side rejection. If no patch length passes by mid-January, the switch happens then, so there is still time to calibrate and field test",
-            ],
-          },
-        ],
-      },
-      {
-        name: "Decisions & dead ends",
-        sections: [
-          {
-            heading: "Picking the radio",
-            items: [
-              "Started at 5.8 GHz and dropped it: no off-the-shelf hardware, and a custom RF front end would have meant Rogers boards on a $500 budget",
-              "Looked at 2.4 GHz next, then found the Murata Type 2AB, a UWB radio and an nRF52840 with hardware AES in one module. That turned a risky RF design problem into an antenna design problem",
-              "Wear check started as ECG. CDR reviewers pointed out a moving soldier makes ECG too noisy to trust, so it became a PPG sensor read over I2C",
-            ],
-          },
-          {
-            heading: "Caught before ordering",
-            items: [
-              "A review of the main board against Murata's hardware guide caught both low-noise amplifiers wired backwards before it was ordered",
-            ],
           },
         ],
       },
@@ -421,22 +362,19 @@ export const projects: Project[] = [
           {
             heading: "Where it stands",
             items: [
-              "Simulated antenna: S11 of −16.3 dB across Channel 5, 5.7-6.4 dBi gain, sides 15.1-17.4 dB down",
-              "Front-to-back came in at 17.4-19.0 dB against a 20 dB target. It's a miss, recorded as a deviation rather than hidden, and the firmware backs it up by rejecting replies that arrive much weaker than the measured range predicts, which is what a reply from behind looks like",
-              "Antenna boards are made in all three lengths; the cavity is next, then tuning on the VNA in January",
-              "Protocol simulator: 0 of 1000 replayed and 0 of 1000 forged messages accepted, and a relay from 400 m rejected by the timing check",
-              "Main board order goes in January 2027. No firmware yet; after the antennas come firmware, calibrating the phase check, then range and off-axis tests",
+              "In simulation the antenna meets every target except front-to-back, which is 1-3 dB short. It's logged as a deviation, and the firmware also rejects replies that come back suspiciously weak",
+              "Antenna boards are fabricated. Next is building the copper-lined cavity and tuning on a VNA in January",
+              "Protocol simulator: 0 of 1000 replayed and 0 of 1000 forged messages accepted",
+              "Main board order goes in January 2027",
             ],
           },
           {
             heading: "My role",
             items: [
-              "Designed the interrogator's directional antenna: the stacked-patch-in-cavity design, element spacing, HFSS simulation, the three-length tuning plan and the antenna test plan",
-              "Laid out the antenna boards in Altium",
-              "Did all the RF routing on the main board",
-              "Designed the challenge–response protocol and built the Python simulator that attacks it with replayed, forged and relayed messages",
-              "Ran project management and client meetings",
-              "Co-owned the RF link analysis",
+              "Designed, simulated and laid out the interrogator antenna",
+              "RF routing on the main board",
+              "Designed the challenge–response protocol and built a Python simulator to attack it",
+              "Project management and client meetings",
             ],
           },
         ],
