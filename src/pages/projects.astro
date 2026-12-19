@@ -149,6 +149,7 @@ const at = (i: number) => projects[(i + total) % total];
                   <div class="sec">
                     <h4>{s.heading}</h4>
                     {s.text && <p>{s.text}</p>}
+                    {s.link && <p><a href={s.link.href} target="_blank" rel="noopener">{s.link.label}</a></p>}
                     {s.table && (
                       <div class="sunken-panel">
                         <table>

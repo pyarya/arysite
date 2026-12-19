@@ -54,6 +54,8 @@ export interface Section {
   text?: string;
   items?: string[];
   table?: { head: string[]; rows: string[][] };
+  /** A source link shown after the text. */
+  link?: { href: string; label: string };
 }
 
 export interface Project {
@@ -305,6 +307,11 @@ export const projects: Project[] = [
           {
             heading: "Problem",
             text: "For my Electrical Engineering capstone project, my team is building a covert identify-friend-or-foe (IFF) system for infantry. Our client was DRDC Valcartier, Defence Research and Development Canada's centre near Québec City. Night vision made passive IR markers easy to spot, so they're no longer covert, and DRDC asked for an active system that identifies friends at 30 m or more without giving anyone's position away.",
+          },
+          {
+            heading: "Why RF",
+            text: "We built it as an RF take on a tag system, based on a laser-based one from a Cornell student project. None of us knew RF well going in, and that was the point: it threw us head first into RF matching, antenna design, PCB layout, and the board-level decisions that come with a client's hard requirements.",
+            link: { href: "https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2012/wl378_as889/index.html", label: "The Cornell project that inspired it" },
           },
           {
             heading: "How it works",
