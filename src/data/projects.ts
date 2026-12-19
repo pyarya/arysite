@@ -304,7 +304,7 @@ export const projects: Project[] = [
         sections: [
           {
             heading: "Problem",
-            text: "Night vision made passive IR markers easy to spot, so they're no longer covert. DRDC Valcartier asked our team for an active system that identifies friends at 30 m or more without giving anyone's position away.",
+            text: "For my Electrical Engineering capstone project, my team is building a covert identify-friend-or-foe (IFF) system for infantry. Our client was DRDC Valcartier, Defence Research and Development Canada's centre near Québec City. Night vision made passive IR markers easy to spot, so they're no longer covert, and DRDC asked for an active system that identifies friends at 30 m or more without giving anyone's position away.",
           },
           {
             heading: "How it works",
