@@ -204,7 +204,7 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 
 @media (max-width:720px){
 .wrap98{padding:14px 10px 14px}
-.grid98{grid-template-columns:1fr}
+.grid98{grid-template-columns:minmax(0,1fr)} /* long title bars ellipsize instead of widening the page */
 .desk-only{display:none}
 .mob-only{display:inline-flex}
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}

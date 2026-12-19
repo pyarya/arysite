@@ -171,7 +171,7 @@ export const projects: Project[] = [
     slug: "seamor",
     aliases: ["high-power-aux-light", "serial-gripper", "thruster-driver"],
     title: "SEAMOR: Subsea LED Driver + Motor Drivers",
-    context: "SEAMOR Marine · Electrical Design Engineer Intern, Summer 2026",
+    context: "SEAMOR Marine · Electrical Design Engineer Intern",
     status: "complete",
     tags: ["pcb design", "power", "embedded"],
     summary:
