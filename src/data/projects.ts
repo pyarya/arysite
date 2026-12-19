@@ -81,7 +81,7 @@ export const projects: Project[] = [
     status: "complete",
     tags: ["rf", "pcb design"],
     summary:
-      "A single-stage 2.5 GHz amplifier on FR-4 microstrip, built around a CE3512K2 GaAs FET. It measured 16.0 dB of gain; the match came in low, which I traced in part to the board’s higher permittivity, and I re-tuned it by hand on the VNA.",
+      "A single-stage 2.5 GHz amplifier on FR-4 microstrip, built around a CE3512K2 GaAs FET. It measured 16.0 dB of gain at 2.5 GHz; the input and output match came in low, traced in part to the board’s higher permittivity, and was re-tuned by hand on the VNA.",
     photos: [
       { src: rfSch, caption: "1. Topology: common-source FET with L-section matches", alt: "Schematic of the single-stage common-source amplifier with input and output matching networks" },
       { src: rfSmith, caption: "2. ADS Smith chart: ideal input match (91.2° line + 1.95 pF)", alt: "ADS Smith chart tool showing the input match moved to 50 ohms" },
@@ -169,13 +169,13 @@ export const projects: Project[] = [
   },
   {
     slug: "seamor",
-    aliases: ["high-power-aux-light", "serial-gripper"],
-    title: "SEAMOR: Aux Light + Serial Gripper",
-    context: "SEAMOR Marine · Internship",
+    aliases: ["high-power-aux-light", "serial-gripper", "thruster-driver"],
+    title: "SEAMOR: Subsea LED Driver + Motor Drivers",
+    context: "SEAMOR Marine · Electrical Design Engineer Intern, Summer 2026",
     status: "complete",
     tags: ["pcb design", "power", "embedded"],
     summary:
-      "Two boards for SEAMOR’s ROVs: a 100 W, ~8,000-lumen auxiliary light for the Orca, and a redesigned serial gripper controller. The light was de-risked on a test PCB before the final round driver; the gripper now fits its housing and monitors its own power and environment.",
+      "Three boards for SEAMOR’s ROVs: a 72 W subsea LED driver for the Orca’s auxiliary light, and DRV8262 H-bridge drivers for a 48 V / 200 W thruster and an underwater gripper. The LED driver runs a 36 V COB at 2 A off the 48 V bus with full 0–100% dimming over Modbus RTU, at a $100 board BOM against a $1,500 electromechanical budget.",
     photos: [
       { src: auxlightFinal2, caption: "Aux light: finished housing with round driver PCB" },
       { src: auxlightOld, caption: "Aux light: the old serial aux light" },
@@ -189,21 +189,22 @@ export const projects: Project[] = [
     ],
     cover: 0,
     stats: [
-      { value: "100 W", label: "aux light target" },
-      { value: "~8k lm", label: "output target" },
-      { value: "2", label: "boards shipped" },
+      { value: "72 W", label: "subsea LED driver" },
+      { value: "0–100%", label: "dimming over Modbus RTU" },
+      { value: "$100", label: "board BOM vs. $1,500 budget" },
     ],
-    tech: ["LED driver", "Thermal testing", "Dimming", "PCB redesign", "MCU migration", "Power monitoring", "Environment sensing"],
+    tech: ["LP8868Z-Q1", "STM32G4", "Modbus RTU (RS-485)", "I²C", "DRV8262", "Thermal testing"],
     tabs: [
       {
         name: "Overview",
         sections: [
           {
-            heading: "What I built",
-            text: "Two hardware projects from my internship at SEAMOR Marine.",
+            heading: "What was built",
+            text: "Electrical design work from a summer internship at SEAMOR Marine.",
             items: [
-              "High Power Aux Light: a brighter light for the Orca ROV, taken from test board to a final round driver PCB",
-              "Updated Serial Gripper: a board redesign that fits the housing and adds monitoring and a modern MCU",
+              "Aux light LED driver: a 72 W driver PCBA for the Orca ROV, de-risked on a test PCB before the final round board",
+              "Thruster driver: a DRV8262 H-bridge board design for a 48 V / 200 W brushed DC thruster",
+              "Gripper driver: a redesigned serial gripper board that fits its housing and monitors its own power and environment",
             ],
           },
         ],
@@ -214,33 +215,46 @@ export const projects: Project[] = [
           {
             heading: "Problem",
             items: [
-              "Wanted a higher power light for Orca",
-              "Initial design requirements of 100 W and around 8k lumens",
+              "The Orca needed a higher power auxiliary light",
               "The existing serial aux light lacked the capability",
             ],
           },
           {
-            heading: "Getting there: test PCB",
+            heading: "Design",
             items: [
-              "Built an evaluation board first",
-              "Tested driver thermals and dimming methods",
-              "Used it to set the fault and shutdown thresholds before creating the final product",
-              "Also allowed quick colour temperature comparisons",
+              "LP8868Z-Q1 buck driving a 36 V COB at 2 A off the 48 V bus",
+              "STM32G4 control with full-range 0–100% dimming over Modbus RTU (RS-485)",
+              "Round PCB that mounts directly in the light housing",
+              "$100 board BOM against a $1,500 electromechanical budget",
             ],
           },
-          { heading: "Final product", text: "A full round PCB that mounts directly in the light housing." },
+          {
+            heading: "Test PCB & bring-up",
+            items: [
+              "Built an evaluation board first to test driver thermals and dimming methods",
+              "Used it to set the fault and shutdown thresholds before the final design",
+              "Also allowed quick colour temperature comparisons",
+              "Brought up power, MCU and I²C on the driver and the test PCB",
+              "Thermally tested in air at continuous full load, peaking at 60°C against an 80°C limit",
+            ],
+          },
         ],
       },
       {
-        name: "Serial Gripper",
+        name: "Motor Drivers",
         sections: [
           {
-            heading: "Old version",
-            items: ["Did not fit in the housing due to connector placement", "No internal monitoring", "Legacy MCU"],
+            heading: "Thruster driver",
+            items: [
+              "DRV8262 H-bridge driver designed for a 48 V / 200 W brushed DC thruster",
+              "Current limiting and fault recovery",
+            ],
           },
           {
-            heading: "My updates",
+            heading: "Gripper driver",
+            text: "The old serial gripper board did not fit its housing because of connector placement, had no internal monitoring and used a legacy MCU.",
             items: [
+              "DRV8262 H-bridge with current limiting and fault recovery",
               "Internal environment sensors",
               "Voltage and current monitoring",
               "Updated MCU",
@@ -258,7 +272,7 @@ export const projects: Project[] = [
     status: "complete",
     tags: ["pcb design", "power", "firmware"],
     summary:
-      "A fault-tolerant 4-layer power board for ARVP’s underwater robots Kenai and Koda, with 5-channel protection, hot-swap and CAN telemetry. It held rail deviation under 5% on the bench, and the team placed 9th of 60 and best Canadian team at RoboSub 2025.",
+      "A fault-tolerant 4-layer power board for ARVP’s underwater robots Kenai and Koda, with 5-channel protection, hot-swap and CAN telemetry. It held ripple under 5% at full load on the bench, and the team placed 9th of 60 and best Canadian team at RoboSub 2025.",
     photos: [
       { src: bmsRender, caption: "3D render of the assembled PCB" },
       { src: bmsRouting, caption: "PCB routing, GND hidden" },
@@ -270,9 +284,9 @@ export const projects: Project[] = [
     stats: [
       { value: "9th / 60", label: "RoboSub 2025" },
       { value: "#1", label: "Canadian team" },
-      { value: "<5%", label: "rail deviation" },
+      { value: "<5%", label: "ripple at full load" },
     ],
-    tech: ["4-layer PCB", "LTC4368", "LTC4421", "TCAN1042", "Teensy 4.0", "CAN bus"],
+    tech: ["Altium", "4-layer PCB", "LTC4368", "LTC4421", "INA3221", "TCAN1042", "Teensy 4.0", "CAN bus", "I²C"],
     tabs: [
       {
         name: "Overview",
@@ -290,7 +304,8 @@ export const projects: Project[] = [
             heading: "Design & approach",
             items: [
               "Compact 11.5 × 10.5 cm 4-layer PCB, developed for 12-hour underwater testing",
-              "5-channel reverse-polarity and overcurrent protection (LTC4368/LTC4421)",
+              "5-channel reverse-polarity, overvoltage, undervoltage and overcurrent protection (LTC4368/LTC4421)",
+              "Voltage and current sensing (INA3221) with telemetry over I²C and CAN",
               "Power-priority hot-swapping",
               "CAN bus integration (TCAN1042 + Teensy 4.0) for real-time telemetry",
               "Dual DC/DC converters: 12 V @ 20 A and 5 V @ 2 A outputs",
@@ -307,7 +322,7 @@ export const projects: Project[] = [
             items: [
               "Simulated OV/OC events to confirm automatic shutdown and retry",
               "Verified functionality with an oscilloscope and I²C testing",
-              "Bench-tested sustained load on the 12 V and 16.8 V battery rails, with under 5% voltage deviation",
+              "Bench-tested sustained load on the 12 V and 16.8 V battery rails, with under 5% ripple at full load",
               "Confirmed CAN message transmission and fault reporting with a USB CAN analyzer",
               "Validated safe source switching between battery and external power under load",
             ],
@@ -343,7 +358,7 @@ export const projects: Project[] = [
     status: "wip",
     tags: ["power", "embedded"],
     summary:
-      "An armchair on an electric powertrain: two custom 8S2P Li-ion packs driving dual 270kV BLDC motors. I’m building the electrical and embedded side, with differential steering from a tilted Wii Remote via a Raspberry Pi.",
+      "An armchair on an electric powertrain: two custom 8S2P Li-ion packs driving dual 270kV BLDC motors. In progress: the electrical and embedded side, with differential steering from a tilted Wii Remote via a Raspberry Pi.",
     photos: [
       { src: chairFull, caption: "Patterned armchair on its motorized drive base" },
       { src: chairBattery, caption: "Battery pack assembly" },
