@@ -310,7 +310,7 @@ export const projects: Project[] = [
           },
           {
             heading: "Why RF",
-            text: "We built it as an RF take on a tag system, based on a laser-based one from a Cornell student project. None of us knew RF well going in, and that was the point: it threw us head first into RF matching, antenna design, PCB layout, and the board-level decisions that come with a client's hard requirements.",
+            text: "We built it as an RF take on a tag system, based on a laser-based one from a Cornell student project. None of us knew RF well going in so it threw us head first into RF matching, antenna design, PCB layout, and the board-level decisions that came with a client's hard requirements.",
             link: { href: "https://people.ece.cornell.edu/land/courses/ece4760/FinalProjects/f2012/wl378_as889/index.html", label: "The Cornell project that inspired it" },
           },
           {
