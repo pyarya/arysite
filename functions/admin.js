@@ -196,20 +196,17 @@ export async function onRequestGet({ request, env }) {
   const when = (iso) => (iso ? fmt.format(new Date(iso)) : "");
   const where = (r) => [r.city, r.region, r.country].filter(Boolean).join(", ") || "unknown";
 
-  const { results: visitors } = await db
-    .prepare(
+  const [{ results: visitors }, { results: visits }] = await db.batch([
+    db.prepare(
       `SELECT v.*, COUNT(s.id) AS visits, COALESCE(SUM(s.duration_ms), 0) AS total_ms
-       FROM visitors v LEFT JOIN visits s ON s.visitor_id = v.id
-       GROUP BY v.id ORDER BY v.last_seen DESC LIMIT 500`,
-    )
-    .all();
-
-  const { results: visits } = await db
-    .prepare(
+       FROM (SELECT * FROM visitors ORDER BY last_seen DESC LIMIT 500) v LEFT JOIN visits s ON s.visitor_id = v.id
+       GROUP BY v.id ORDER BY v.last_seen DESC`,
+    ),
+    db.prepare(
       `SELECT * FROM visits WHERE visitor_id IN (SELECT id FROM visitors ORDER BY last_seen DESC LIMIT 500)
        ORDER BY started_at DESC LIMIT 5000`,
-    )
-    .all();
+    ),
+  ]);
 
   const byVisitor = new Map();
   for (const v of visits) {

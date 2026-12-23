@@ -7,15 +7,15 @@ const privacy = Astro.url.pathname.startsWith("/projects");
 <footer class="window foot98">
   <div class="window-body">
     <p>
-      <a href="/about">Contact</a> |
+      <a href="/about/">Contact</a> |
       <a href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">LinkedIn</a> |
       <a href="https://github.com/pyarya" target="_blank" rel="noopener">GitHub</a> |
       <a href="https://letterboxd.com/ary_arya/" target="_blank" rel="noopener">Letterboxd</a>
     </p>
     {privacy && (
-      <p>
+      <p style="display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 8px 10px">
         This site counts visits (approx. location, network, time on page) with its own code. No third parties or ads.
-        <button type="button" id="pf-optout" style="margin-left: 6px">Don't count me</button>
+        <button type="button" id="pf-optout">Don't count me</button>
       </p>
     )}
   </div>

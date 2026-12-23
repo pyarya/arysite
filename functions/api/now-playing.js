@@ -3,6 +3,7 @@
 
 // shortcut: access token cached per isolate only; fine for a personal site's traffic.
 let token = { value: "", expires: 0 };
+let failure = { until: 0, message: "" }; // after an error, don't ask Spotify again until then
 
 async function accessToken(env) {
   if (Date.now() < token.expires) return token.value;
@@ -14,11 +15,14 @@ async function accessToken(env) {
     },
     body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: env.SPOTIFY_REFRESH_TOKEN }),
   });
-  if (!res.ok) throw new Error(`token ${res.status}`);
+  if (!res.ok) throw failed("token", res);
   const j = await res.json();
   token = { value: j.access_token, expires: Date.now() + (j.expires_in - 60) * 1000 };
   return token.value;
 }
+
+const failed = (what, res) =>
+  Object.assign(new Error(`${what} ${res.status}`), { status: res.status, retryAfter: Number(res.headers.get("retry-after")) || 0 });
 
 const spotify = (path, tok) => fetch(`https://api.spotify.com/v1/me/player/${path}`, { headers: { authorization: `Bearer ${tok}` } });
 
@@ -36,8 +40,19 @@ const json = (body, status = 200) =>
     headers: { "content-type": "application/json", "cache-control": status === 200 ? "public, max-age=15" : "no-store" },
   });
 
-export async function onRequestGet({ env }) {
+// Function responses aren't edge-cached by themselves, so share one lookup per data center.
+export async function onRequestGet({ request, env, waitUntil }) {
   if (!env.SPOTIFY_REFRESH_TOKEN) return json({ error: "not configured" }, 503);
+  const key = new URL("/api/now-playing", request.url).href; // without the query, so ?x can't skip the cache
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  if (Date.now() < failure.until) return json({ error: failure.message }, 502);
+  const res = await lookup(env);
+  if (res.ok) waitUntil(caches.default.put(key, res.clone()));
+  return res;
+}
+
+async function lookup(env) {
   try {
     const tok = await accessToken(env);
     const now = await spotify("currently-playing", tok);
@@ -45,15 +60,17 @@ export async function onRequestGet({ env }) {
       const j = await now.json();
       // item is null during ads; podcasts have no album, so fall through to the last song
       if (j.is_playing && j.item?.album) return json(song(j.item, true));
-    } else if (now.status !== 204) throw new Error(`currently-playing ${now.status}`);
+    } else if (now.status !== 204) throw failed("currently-playing", now);
 
     const recent = await spotify("recently-played?limit=1", tok);
-    if (!recent.ok) throw new Error(`recently-played ${recent.status}`);
+    if (!recent.ok) throw failed("recently-played", recent);
     const last = (await recent.json()).items[0]?.track;
     return last ? json(song(last, false)) : json({ error: "nothing played" }, 404);
   } catch (e) {
-    token.expires = 0; // a revoked or stale token gets refreshed on the next request
-    return json({ error: String(e.message) }, 502);
+    if (e.status === 401) token.expires = 0; // a revoked or stale token gets refreshed on the next lookup
+    // when rate limited, wait as long as Spotify asks (at most an hour)
+    failure = { until: Date.now() + Math.min(Math.max(e.retryAfter || 0, 15), 3600) * 1000, message: String(e.message) };
+    return json({ error: failure.message }, 502);
   }
 }
 

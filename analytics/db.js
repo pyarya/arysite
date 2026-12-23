@@ -25,23 +25,15 @@ const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS visits_visitor ON visits (visitor_id)`,
 ];
 
-let ready = null;
+let ready = false;
 
-async function migrate(db) {
-  await db.batch(SCHEMA.map((s) => db.prepare(s)));
+// A flag, not a shared promise: if the request running the migration is cancelled, others must not wait on it.
+export async function ensureSchema(db) {
+  if (ready) return;
+  const res = await db.batch([...SCHEMA, "PRAGMA table_info(visitors)"].map((s) => db.prepare(s)));
   // older databases: add the network-organization column if it's missing
-  const { results } = await db.prepare("PRAGMA table_info(visitors)").all();
-  if (!results.some((c) => c.name === "org")) {
+  if (!res.at(-1).results.some((c) => c.name === "org")) {
     await db.prepare("ALTER TABLE visitors ADD COLUMN org TEXT").run();
   }
-}
-
-export function ensureSchema(db) {
-  if (!ready) {
-    ready = migrate(db).catch((e) => {
-      ready = null;
-      throw e;
-    });
-  }
-  return ready;
+  ready = true;
 }

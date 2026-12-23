@@ -1,5 +1,5 @@
 ---
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Window from "../components/Window.astro";
 import { projects, allTags } from "../data/projects";
@@ -9,6 +9,11 @@ const label = (t: string) => TAG_LABEL[t] ?? t[0].toUpperCase() + t.slice(1);
 const STATUS = { complete: "Complete", wip: "In progress" };
 const total = projects.length;
 const at = (i: number) => projects[(i + total) % total];
+// the dialog's photo box is 16:9, so a taller photo is drawn narrower than the box
+const vpSizes = ({ width, height }: { width: number; height: number }) => {
+  const f = Math.min(1, (width / height) * (9 / 16));
+  return `(max-width: 720px) ${Math.ceil(f * 100)}vw, ${Math.ceil(f * 880)}px`;
+};
 ---
 
 <BaseLayout PageTitle="projects">
@@ -58,7 +63,7 @@ const at = (i: number) => projects[(i + total) % total];
         <div class="window-body">
           <button type="button" class="sunk" aria-label={`Open case study: ${p.title}`} data-open={p.slug}>
             <span class="ph">
-              <Image src={p.thumb ?? p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} widths={[480, 960]} sizes="(max-width: 720px) 95vw, 500px" />
+              <Picture src={p.thumb ?? p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} formats={["avif"]} fallbackFormat="webp" widths={[480, 960]} sizes="(max-width: 720px) calc(100vw - 46px), (max-width: 1040px) calc(50vw - 57px), 464px" loading={k < 2 ? "eager" : "lazy"} fetchpriority={k === 0 ? "high" : undefined} />
             </span>
           </button>
           <div class="hint">Fig. {k + 1} - click the picture to open the case study</div>
@@ -107,7 +112,7 @@ const at = (i: number) => projects[(i + total) % total];
         <div class="vp98">
           <div>
             {p.photos.map((ph, i) => (
-              <Image src={ph.src} alt={ph.alt ?? ph.caption} data-cap={ph.caption} hidden={i !== p.cover} widths={[900, 1600]} sizes="(max-width: 720px) 100vw, 880px" />
+              <Image src={ph.src} alt={ph.alt ?? ph.caption} data-cap={ph.caption} hidden={i !== p.cover} widths={[600, 900, 1200, 1600]} sizes={vpSizes(ph.src)} />
             ))}
           </div>
         </div>

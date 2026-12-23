@@ -8,17 +8,22 @@
 /* always-on scrollbar, like a Win98 app: switching views never shifts the page */
 html{overflow-y:scroll}
 /* windows rising in from below (or dragged) must not stretch the page; clip doesn't break the sticky taskbar */
-body{overflow:clip}
+/* the box starts 50vh above the page, so the clip spares .taskbar::before */
+body{overflow:clip;margin:-50vh 0 0;padding-top:50vh}
 /* the clouds sit on their own fixed layer, sized to the largest viewport: phones ignore background-attachment:fixed
    and leave a flat band under the footer and behind the browser bars */
 html{background:#3a6fd0}
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#3a6fd0 url(/images/clouds.jpg) center/cover no-repeat;background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"),url(/images/clouds.jpg) type("image/jpeg"))}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#3a6fd0 url(/images/clouds.webp) center/cover no-repeat}
+/* apart, so the minifier keeps the plain webp for browsers without type() */
+@supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
 a{color:#00e}
 a:visited{color:#551a8b}
 
 /* taskbar */
-.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:5px;height:46px;padding:4px 4px 3px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
+.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:5px;height:46px;padding:4px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
+/* iOS pulls the bar down when a scroll bounces off the top: show silver above it, not the clouds */
+.taskbar::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:50vh;background:silver}
 .tbtn{display:inline-flex;flex:none;align-items:center;gap:7px;height:36px;padding:0 16px;font-family:var(--read);font-size:13.5px;-webkit-font-smoothing:auto;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
 .tbtn:visited{color:#222}
 .tbtn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
@@ -37,7 +42,8 @@ a:visited{color:#551a8b}
 .page-body{margin:10px 12px 12px}
 .big{font-weight:bold;font-size:22px;line-height:1.1;margin:4px 0 8px}
 .status-bar-field{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px;text-shadow:1px 1px #222}
+/* toggles (filters, view, thumbnails); 98.css has no pressed state */
+button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px;text-shadow:1px 1px #222}
 
 /* readable prose (summaries, write-ups, posts) */
 .prose{font-family:var(--read);font-size:12.5px;line-height:1.5;-webkit-font-smoothing:auto;color:#000}
@@ -101,11 +107,13 @@ button.on{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px 
 .inbox-list td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;padding:5px 6px}
 .inbox-list .subj a{text-decoration:none;color:#000}
 .inbox-list .subj span{color:#555}
-.inbox-list .unread td{font-weight:bold}
+.inbox-list .unread td:not(.rcv){font-weight:bold}
+.inbox-list td.rcv{color:#222222de}
 .inbox-list td.ic{background:url(/images/mail/mail_read.png) center/16px 16px no-repeat}
 .inbox-list .unread td.ic{background-image:url(/images/mail/mail_unread.png)}
 .inbox-list tr.sel>*,.inbox-list tr[data-open]:hover>*{background-color:navy;color:#fff}
 .inbox-list tr.sel a,.inbox-list tr.sel span,.inbox-list tr[data-open]:hover a,.inbox-list tr[data-open]:hover span{color:#fff}
+.inbox-list tr:is(.sel,[data-open]:hover)>.rcv{color:#ffffffde}
 @media (max-width:720px){.inbox-list .rcv{width:88px}.inbox-list td{font-size:14px}.inbox-list .subj span{display:none}}
 
 /* Firefox ignores 98.css's ::-webkit-scrollbar rules; closest native look is grey colours */
@@ -118,8 +126,8 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .dlg98 .title-bar{flex:none}
 .dlg98 .scroll{overflow-y:auto;margin:8px;flex:1;min-height:0}
 .vp98{display:block;width:100%;padding:2px;box-sizing:border-box;background:#fff;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
-.vp98>div{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff}
-.vp98 img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;display:block}
+.vp98>div{position:relative;aspect-ratio:16/9;overflow:hidden;background:#fff}
+.vp98 img{position:absolute;inset:0;width:100%;height:100%;object-fit:scale-down;display:block}
 .vp98 img[hidden]{display:none}
 .vctl98{display:flex;align-items:center;gap:8px;margin:8px 0}
 .vctl98 .cap{flex:1;text-align:center}
@@ -194,6 +202,8 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .mob-only{display:none}
 .startmenu98{position:fixed;inset:46px 0 0 0;width:auto;height:auto;margin:0;padding:3px;border:0;box-sizing:border-box;overflow-y:auto}
 .startmenu98:popover-open{display:block}
+/* without popover support (iOS before 17) the menu would cover every page */
+@supports not selector(:popover-open){.startmenu98{display:none}}
 .startmenu98 ul{list-style:none;margin:0;padding:2px 0;flex:1}
 .startmenu98 a{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;font-family:var(--read);font-size:16px;-webkit-font-smoothing:auto;color:#222;text-decoration:none}
 .startmenu98 a img{width:22px;height:22px}
@@ -210,7 +220,7 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .mob-only{display:inline-flex}
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
 .table98 table{font-size:14px}
-dialog.dlg98{width:100%;height:100%;max-height:none;margin:0}
+dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0}
 .hide-sm{display:none}
 .intro98{grid-template-columns:1fr;gap:4px}
 .intro98 .groups{flex-direction:row}

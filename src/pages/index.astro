@@ -12,16 +12,16 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
         <div class="prose">
           <p>
             Hi!! Welcome to my website! I'm an EE student @ the <a href="https://www.ualberta.ca">University of Alberta</a>.
-            Some of my interests include <a href="/art">art</a>, photography and <a href="https://arvp.org">robotics!</a>
+            Some of my interests include <a href="/art/">art</a>, photography and <a href="https://arvp.org">robotics!</a>
             Thanks for visiting!
           </p>
         </div>
       </Window>
       <nav class="desk98" aria-label="Desktop">
-        <a href="/projects"><img src="/images/icons/projects_folder.png" alt="" />Projects</a>
-        <a href="/posts"><img src="/images/icons/folder.png" alt="" />Posts</a>
-        <a href="/art"><img src="/images/icons/frame_web-0.png" alt="" />Art</a>
-        <a href="/about"><img src="/images/icons/write_card_phone.png" alt="" />Contact</a>
+        <a href="/projects/"><img src="/images/icons/projects_folder.png" alt="" />Projects</a>
+        <a href="/posts/"><img src="/images/icons/folder.png" alt="" />Posts</a>
+        <a href="/art/"><img src="/images/icons/frame_web-0.png" alt="" />Art</a>
+        <a href="/about/"><img src="/images/icons/write_card_phone.png" alt="" />Contact</a>
         <a href="/Aryan_Aryal_Resume.pdf" class="resume" target="_blank" rel="noopener"><img src="/images/icons/certificate_seal.png" alt="" />Resume.pdf</a>
       </nav>
     </div>
@@ -69,7 +69,6 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
   let timer: ReturnType<typeof setInterval> | undefined;
   async function refresh() {
     const el = (id: string) => document.getElementById(id)!;
-    if (!document.getElementById('np-song') || document.hidden) return;
     try {
       const r = await fetch('/api/now-playing');
       if (!r.ok) throw r.status;
@@ -80,14 +79,15 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
       (el('np-song') as HTMLAnchorElement).href = s.url;
       if (s.art) (el('np-art') as HTMLImageElement).src = s.art;
     } catch {
-      el('np-title').textContent = 'Nothing playing';
+      document.getElementById('np-title')?.replaceChildren('Nothing playing'); // gone if the page changed mid-request
     }
   }
-  document.addEventListener('astro:page-load', () => {
+  function poll() {
     clearInterval(timer);
-    if (!document.getElementById('np-song')) return;
+    if (document.hidden || !document.getElementById('np-song')) return;
     refresh();
     timer = setInterval(refresh, 30_000);
-  });
-  document.addEventListener('visibilitychange', refresh);
+  }
+  document.addEventListener('astro:page-load', poll);
+  document.addEventListener('visibilitychange', poll);
 </script>

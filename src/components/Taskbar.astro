@@ -2,12 +2,12 @@
 const path = Astro.url.pathname;
 const links = [
   ["/", "Home"],
-  ["/projects", "Projects"],
-  ["/posts", "Posts"],
-  ["/art", "Art"],
-  ["/about", "Contact"],
+  ["/projects/", "Projects"],
+  ["/posts/", "Posts"],
+  ["/art/", "Art"],
+  ["/about/", "Contact"],
 ];
-const isCur = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+const isCur = (href: string) => (href === "/" ? path === "/" : `${path}/`.startsWith(href));
 const current = links.find(([href]) => isCur(href))?.[1];
 ---
 

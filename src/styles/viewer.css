@@ -46,7 +46,7 @@
 .image-viewer .metadata-box .meta-date { color: #444; }
 .image-viewer .close {
   position: absolute;
-  top: 1rem;
+  top: calc(46px + 0.5rem); /* the taskbar sits above the viewer */
   right: 1rem;
   font-size: 2rem;
   color: #fff;

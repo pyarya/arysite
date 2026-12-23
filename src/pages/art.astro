@@ -30,16 +30,25 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
   <script src="../scripts/viewer.js"></script>
   <script>
     // masonry: shown cards dealt left to right into columns, newest first; rebuilt on filter and on column-count change
+    let grid: HTMLElement | null = null;
     let cards: HTMLElement[] = [];
     let cols = 0;
     function layout(force = false) {
-      const grid = document.querySelector<HTMLElement>(".art-grid");
-      if (!grid) return;
+      const current = document.querySelector<HTMLElement>(".art-grid");
+      if (!current) return;
+      if (current !== grid) {
+        // first call on this page: read the cards before anything empties the grid (a tap or resize can beat page-load)
+        grid = current;
+        cards = [...grid.querySelectorAll<HTMLElement>(".art-card")]; // date order, for the viewer's arrow keys
+        cards.forEach((c, i) => (c.dataset.i = String(i)));
+        cols = 0;
+      }
       const n = innerWidth <= 500 ? 1 : innerWidth <= 1100 ? 2 : 3;
       if (n === cols && !force) return;
       cols = n;
-      const kind = new URLSearchParams(location.search).get("kind") || "";
-      const columns = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: "art-col" }));
+      const param = new URLSearchParams(location.search).get("kind");
+      const kind = param === "art" || param === "photo" ? param : ""; // anything else shows everything
+      const columns = Array.from({ length: n }, () => Object.assign(document.createElement("div"), { className: force ? "art-col switched" : "art-col" }));
       // each card goes to the shortest column so far, measured from the img's width/height attributes (known before load);
       // 0.05 per card is roughly its margin and border as a fraction of column width
       const heights = new Array(n).fill(0);
@@ -54,12 +63,8 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
       grid.classList.add("ready");
       document.querySelectorAll<HTMLElement>("[data-kind-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kindFilter === kind)));
     }
-    document.addEventListener("astro:page-load", () => {
-      cards = [...document.querySelectorAll<HTMLElement>(".art-grid .art-card")];
-      cards.forEach((c, i) => (c.dataset.i = String(i))); // date order, for the viewer's arrow keys
-      cols = 0;
-      layout();
-    });
+    layout(); // page-load waits for the window's load event on a first visit, too late on a slow phone
+    document.addEventListener("astro:page-load", () => layout());
     addEventListener("resize", () => layout());
     document.addEventListener("click", (e) => {
       const b = (e.target as Element).closest<HTMLElement>("[data-kind-filter]");
