@@ -1,5 +1,4 @@
 ---
-const year = new Date().getFullYear();
 // the tracking note lives on /projects only, as on the original site
 const privacy = Astro.url.pathname.startsWith("/projects");
 ---
@@ -18,9 +17,6 @@ const privacy = Astro.url.pathname.startsWith("/projects");
         <button type="button" id="pf-optout">Don't count me</button>
       </p>
     )}
-  </div>
-  <div class="status-bar">
-    <p class="status-bar-field">{year} Aryan Aryal. Licensed under AGPL.</p>
   </div>
 </footer>
 

@@ -16,7 +16,7 @@ export default defineConfig({
   site: 'https://pyarya.pages.dev',
   integrations: [],
   // without this the build writes (width<=720px), which Safari before 16.4 ignores, losing the mobile layout
-  vite: { build: { cssTarget: 'safari15' } },
+  vite: { build: { cssTarget: ['safari15', 'ios15'] } },
   // Astro 7 defaults to JSX whitespace rules, which drop spaces between inline elements
   compressHTML: true,
   markdown: {
