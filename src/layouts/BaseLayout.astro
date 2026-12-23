@@ -33,6 +33,7 @@ const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close
 			<slot />
 			<Footer />
 		</main>
+		<script src="../scripts/tail.js"></script>
 		<script>
 			// hourglass while the next page loads
 			document.addEventListener('astro:before-preparation', () => document.documentElement.classList.add('busy98'));

@@ -19,6 +19,12 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
 /* apart, so the minifier keeps the plain webp for browsers without type() */
 @supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
+/* iOS: spare sky below the footer for the address bar to float over (src/scripts/tail.js stops scrolling at the footer),
+   and clouds tall enough to reach under the bar */
+@supports (-webkit-touch-callout:none){
+  body{padding-bottom:50vh}
+  body::before{height:calc(100lvh + 100px)}
+}
 a{color:#00e}
 a:visited{color:#551a8b}
 
