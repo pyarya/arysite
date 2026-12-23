@@ -20,15 +20,16 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:
 @supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
 /* iOS Safari cuts fixed layers off at the address bar but draws page content under it, so there the clouds are sticky.
-   ::after is spare sky below the footer for the bar to float over; src/scripts/tail.js stops scrolling at the footer */
+   ::after is spare sky below the footer for the bar to float over; src/scripts/tail.js stops scrolling at the footer.
+   200vh, because a hard flick can cross a whole screen before Safari tells the script */
 @supports (-webkit-touch-callout:none){
-  body{min-height:calc(100svh + 100vh)}
+  body{min-height:calc(100svh + 200vh)}
   body::before{position:sticky;flex:none;height:calc(100lvh + 100px);margin-bottom:calc(-100lvh - 100px)}
-  body::after{content:"";flex:none;height:100vh}
+  body::after{content:"";flex:none;height:200vh}
   /* page-change snapshots stop at the address bar too: keep the live clouds up and animate only the window */
   html{view-transition-name:none}
   .taskbar{view-transition-name:taskbar}
-  /* fixed, not sticky: Safari drops a sticky taskbar for a moment while tail.js glides the page back to the footer */
+  /* fixed, not sticky: Safari drops a sticky taskbar for a moment while tail.js brings the page back to the footer */
   body .taskbar{position:fixed;left:0;right:0}
   main.wrap98{margin-top:46px}
 }
