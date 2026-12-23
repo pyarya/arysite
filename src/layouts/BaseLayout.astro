@@ -21,7 +21,8 @@ const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close
 		{(Astro.url.pathname === '/' || Astro.url.pathname.startsWith('/art')) && <link rel="preload" href="/fonts/magazine-letter/magazine.woff2" as="font" type="font/woff2" crossorigin />}
 		<link rel="preload" href="/images/clouds.avif" as="image" type="image/avif" />
 		<link rel="icon" href="/images/misc/icon.png" />
-		<meta name="viewport" content="width=device-width" />
+		<!-- cover: without it iOS 26 stops the page above the home bar and fills the rest with a flat colour -->
+		<meta name="viewport" content="width=device-width, viewport-fit=cover" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{PageTitle}</title>
 		<ClientRouter />
