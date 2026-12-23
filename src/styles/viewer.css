@@ -47,7 +47,7 @@
 .image-viewer .close {
   position: absolute;
   top: calc(46px + 0.5rem); /* the taskbar sits above the viewer */
-  right: calc(1rem + env(safe-area-inset-right));
+  right: 1rem;
   font-size: 2rem;
   color: #fff;
   cursor: pointer;

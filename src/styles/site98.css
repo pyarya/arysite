@@ -12,19 +12,23 @@ html{overflow-y:scroll}
 body{overflow:clip;margin:-50vh 0 0;padding-top:50vh}
 /* the clouds sit on their own fixed layer, sized to the largest viewport: phones ignore background-attachment:fixed
    and leave a flat band under the footer and behind the browser bars */
-/* Safari can show this colour behind its bottom bar, so it is the sky at the foot of the clouds */
+/* iOS Safari paints this under its bottom toolbar past the end of the page, where it clips the clouds */
 html{background:#73a3e5}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#3a6fd0 url(/images/clouds.webp) center/cover no-repeat}
 /* apart, so the minifier keeps the plain webp for browsers without type() */
 @supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
-/* iOS only: reach under the floating address bar, which lvh may leave out */
-@supports (-webkit-touch-callout:none){body::before{height:calc(100lvh + 100px)}}
+/* iOS: clouds tall enough to pass under the toolbar mid-page, fading into that plain sky at the end so no edge shows */
+@supports (-webkit-touch-callout:none){
+  body{position:relative}
+  body::before{height:calc(100lvh + 100px)}
+  body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:160px;z-index:-1;pointer-events:none;background:linear-gradient(transparent,#73a3e5 90%)}
+}
 a{color:#00e}
 a:visited{color:#551a8b}
 
 /* taskbar */
-.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:5px;height:46px;padding:4px calc(4px + env(safe-area-inset-right)) 4px calc(4px + env(safe-area-inset-left));box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
+.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:5px;height:46px;padding:4px;box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
 /* iOS pulls the bar down when a scroll bounces off the top: show silver above it, not the clouds */
 .taskbar::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:50vh;background:silver}
 .tbtn{display:inline-flex;flex:none;align-items:center;gap:7px;height:36px;padding:0 16px;font-family:var(--read);font-size:13.5px;-webkit-font-smoothing:auto;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
@@ -38,7 +42,7 @@ a:visited{color:#551a8b}
 
 /* page frame */
 /* column with the footer pushed to the bottom of the viewport on short pages */
-.wrap98{flex:1;display:flex;flex-direction:column;gap:22px;width:100%;max-width:1040px;box-sizing:border-box;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+.wrap98{flex:1;display:flex;flex-direction:column;gap:22px;width:100%;max-width:1040px;box-sizing:border-box;margin:0 auto;padding:26px 22px 22px}
 .wrap98>footer{margin-top:auto}
 .title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .title-bar-text img{width:16px;height:16px;vertical-align:-4px;margin-right:4px}
@@ -123,7 +127,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 @supports not selector(::-webkit-scrollbar){*{scrollbar-color:#dfdfdf silver}}
 
 /* case-study dialog */
-dialog.dlg98{margin:auto;width:min(900px,calc(100% - 40px - env(safe-area-inset-left) - env(safe-area-inset-right)));max-width:none;max-height:calc(100vh - 40px);padding:3px;border:0;color:#222}
+dialog.dlg98{margin:auto;width:min(900px,calc(100% - 40px));max-width:none;max-height:calc(100vh - 40px);padding:3px;border:0;color:#222}
 dialog.dlg98[open]{display:flex;flex-direction:column}
 dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .dlg98 .title-bar{flex:none}
@@ -217,13 +221,13 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .foot98 .window-body{text-align:center;margin:10px}
 
 @media (max-width:720px){
-.wrap98{padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.wrap98{padding:14px 10px 14px}
 .grid98{grid-template-columns:minmax(0,1fr)} /* long title bars ellipsize instead of widening the page */
 .desk-only{display:none}
 .mob-only{display:inline-flex}
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
 .table98 table{font-size:14px}
-dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
+dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0}
 .hide-sm{display:none}
 .intro98{grid-template-columns:1fr;gap:4px}
 .intro98 .groups{flex-direction:row}
