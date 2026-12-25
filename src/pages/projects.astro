@@ -37,6 +37,7 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
         </div>
       </fieldset>
     </div>
+    <p>Click a project to open its case study</p>
     <div class="folder98" id="pj-icons">
       {projects.map((p, k) => (
         <article id={p.slug} data-tags={p.tags.join(",")}>
@@ -75,7 +76,6 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
     </p>
     <div class="status-bar" slot="status">
       <p class="status-bar-field" data-count>{total} of {total} items</p>
-      <p class="status-bar-field">Click a project to open its case study</p>
     </div>
   </Window>
 
