@@ -115,6 +115,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .list98 tr[data-open]{cursor:pointer}
 .list98 tr[data-open]:hover>*{background-color:navy;color:#fff}
 .list98 a{color:inherit}
+#pj-details td:last-child{white-space:normal}
 
 /* posts as a mail client inbox */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
