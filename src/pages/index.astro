@@ -6,42 +6,52 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
 
 <BaseLayout PageTitle="home">
   <div class="hero98">
-    <Window title="About Aryan" icon="/images/misc/icon.png" class="about98">
-      <div class="side">
-        <img src="/images/misc/icon.png" alt="Grapes" width="192" height="192" />
-        <ul>
-          <li><a href="mailto:aryal2@ualberta.ca">Email</a></li>
-          <li><a href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">LinkedIn</a></li>
-          <li><a href="https://github.com/pyarya" target="_blank" rel="noopener">GitHub</a></li>
-          <li><a href="https://letterboxd.com/ary_arya/" target="_blank" rel="noopener">Letterboxd</a></li>
-        </ul>
-      </div>
-      <div class="prose">
-        <h1 class="mag">AryaN</h1>
-        <p>
-          Hi!! Welcome to my website! I'm an EE student @ the <a href="https://www.ualberta.ca">University of Alberta</a>.
-          Some of my interests include <a href="/art/">art</a>, photography and <a href="https://arvp.org">robotics!</a>
-          Thanks for visiting!
-        </p>
-        <p>
-          I spent four years on ARVP (the Autonomous Robotic Vehicle Project) and got to lead the team building our
-          underwater robots, which is really where I found my love for hardware. I've also interned in construction
-          robotics, scientific instrumentation and most recently at SEAMOR, so most of what I build ends up underwater one
-          way or another.
-        </p>
-        <p>
-          If you have any questions or just want to chat, feel free to reach out to me!
-          The best way to reach me is through my university <a href="mailto:aryal2@ualberta.ca">email</a>.
-        </p>
-        <fieldset>
-          <legend>Credits</legend>
-          <p>1 billion thanks to <a href="https://x.com/TheLordFlygon">gibson</a> for the grapes icon.</p>
-          <p>The windows98 look is <a href="https://github.com/jdan/98.css">98.css</a> by Jordan Scales.</p>
-          <p>
-            The code for this website is hosted on my <a href="https://github.com/pyarya/website">GitHub</a>! Feel free to
-            take any elements from this website and apply it to your own!
-          </p>
-        </fieldset>
+    <Window title="About" icon="/images/misc/icon.png" class="about98">
+      <menu role="tablist">
+        <li role="tab" aria-selected="true"><a href="#">About</a></li>
+        <li role="tab" aria-selected="false"><a href="#">Credits</a></li>
+      </menu>
+      <div class="window">
+        <div class="side">
+          <img src="/images/misc/icon.png" alt="Grapes" width="192" height="192" />
+          <fieldset>
+            <legend>Links</legend>
+            <ul>
+              <li><a href="mailto:aryal2@ualberta.ca">Email</a></li>
+              <li><a href="https://www.linkedin.com/in/aryanaryal" target="_blank" rel="noopener">LinkedIn</a></li>
+              <li><a href="https://github.com/pyarya" target="_blank" rel="noopener">GitHub</a></li>
+              <li><a href="https://letterboxd.com/ary_arya/" target="_blank" rel="noopener">Letterboxd</a></li>
+            </ul>
+          </fieldset>
+        </div>
+        <div class="tabbed">
+          <div class="prose" role="tabpanel" aria-label="About">
+            <h1 class="mag">AryaN</h1>
+            <p>
+              Hi!! Welcome to my website! I'm an EE student @ the <a href="https://www.ualberta.ca">University of Alberta</a>.
+              Some of my interests include <a href="/art/">art</a>, photography and <a href="https://arvp.org">robotics!</a>
+              Thanks for visiting!
+            </p>
+            <p>
+              I spent four years on ARVP (the Autonomous Robotic Vehicle Project) and got to lead the team building our
+              underwater robots, which is really where I found my love for hardware. I've also interned in construction
+              robotics, scientific instrumentation and most recently at SEAMOR, so most of what I build ends up underwater one
+              way or another.
+            </p>
+            <p>
+              If you have any questions or just want to chat, feel free to reach out to me!
+              The best way to reach me is through my university <a href="mailto:aryal2@ualberta.ca">email</a>.
+            </p>
+          </div>
+          <div class="prose" role="tabpanel" aria-label="Credits" hidden>
+            <p>1 billion thanks to <a href="https://x.com/TheLordFlygon">gibson</a> for the grapes icon.</p>
+            <p>The windows98 look is <a href="https://github.com/jdan/98.css">98.css</a> by Jordan Scales.</p>
+            <p>
+              The code for this website is hosted on my <a href="https://github.com/pyarya/website">GitHub</a>! Feel free to
+              take any elements from this website and apply it to your own!
+            </p>
+          </div>
+        </div>
       </div>
     </Window>
     <Window title="Now Playing" class="np98" bodyClass="np-body" aria-live="polite">
@@ -54,6 +64,18 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
     </Window>
   </div>
 </BaseLayout>
+
+<script>
+  // About and Credits tabs. Capture: preventDefault must land before ClientRouter turns "#" into a navigation
+  document.addEventListener('click', (e) => {
+    const tab = (e.target as Element).closest('.about98 [role=tab]');
+    if (!tab) return;
+    e.preventDefault();
+    const tabs = [...tab.parentElement!.children];
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+    document.querySelectorAll<HTMLElement>('.about98 [role=tabpanel]').forEach((p, i) => (p.hidden = tabs[i] !== tab));
+  }, true);
+</script>
 
 <script>
   // Drag the home windows by their title bars, like real windows.

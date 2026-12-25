@@ -192,15 +192,19 @@ dialog.pic98{--ph:calc(100dvh - min(190px,40dvh));--dw:min(calc(var(--w)*1px + 2
 
 /* home: the About box, with Now Playing beside it (below when there isn't room) */
 .hero98{flex:1;display:flex;flex-wrap:wrap;align-items:flex-end;align-content:center;justify-content:center;gap:16px;padding:4vh 0}
-.hero98 .window{box-sizing:border-box}
+.hero98>.window{box-sizing:border-box}
 .about98{flex:1 1 560px;max-width:760px}
-.about98 .page-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;margin:16px 18px}
+.about98 .page-body{margin:10px 8px 8px}
+.about98 .page-body>.window{position:relative;z-index:2;display:grid;grid-template-columns:200px minmax(0,1fr);gap:20px;padding:16px}
+/* both tabs share one cell, so the window keeps its size when you switch */
+.about98 .tabbed{display:grid}
+.about98 .tabbed>*{grid-area:1/1;min-width:0}
+.about98 .tabbed>[hidden]{display:block;visibility:hidden}
 .about98 .side img{display:block;image-rendering:pixelated}
-.about98 ul{list-style:none;margin:12px 0 0;padding:0;font-size:14px;line-height:1.7}
+.about98 ul{list-style:none;margin:0;padding:0;font-family:var(--read);font-size:14px;line-height:1.7;-webkit-font-smoothing:auto}
 .about98 .mag{font-size:96px;margin:0 0 10px}
 .about98 .prose{font-size:14px}
-.about98 fieldset{margin-top:14px}
-.about98 fieldset p{margin:0 0 4px;font-size:12.5px}
+.about98 fieldset{margin-top:12px}
 .np98{width:200px}
 .np-body{margin:8px}
 .np-song{display:flex;flex-direction:column;gap:3px;color:inherit;text-decoration:none;font-size:13px}
@@ -231,7 +235,7 @@ main>.window>.title-bar [aria-label=Close]::after{content:"";position:absolute;t
 dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .hide-sm{display:none}
 .mag{font-size:48px}
-.about98 .page-body{grid-template-columns:minmax(0,1fr);gap:12px;margin:12px}
+.about98 .page-body>.window{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
 .about98 .mag{font-size:64px}
 }
 
@@ -242,7 +246,7 @@ dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin
 @keyframes win98-close{to{opacity:0}}
 .busy98,.busy98 *{cursor:progress!important}
 @media (prefers-reduced-motion:no-preference){
-  .hero98 .window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
+  .hero98>.window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
   .hero98 .np98{animation-delay:.12s}
   /* one after another; --i sets the order */
   .pop98{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*90ms) both}
