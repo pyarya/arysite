@@ -15,6 +15,8 @@ const postImageSizes = () => (tree) => {
 export default defineConfig({
   site: 'https://pyarya.pages.dev',
   integrations: [],
+  // Cloudflare often re-encodes every image; effort 2 encodes ~4x faster than the default 4
+  image: { service: { entrypoint: 'astro/assets/services/sharp', config: { avif: { effort: 2 } } } },
   vite: {
     build: {
       // without this the build writes (width<=720px), which Safari before 16.4 ignores, losing the mobile layout
