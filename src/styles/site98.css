@@ -261,6 +261,8 @@ dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin
 .hide-sm{display:none}
 .mag{font-size:48px}
 .about98 .page-body>.window{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+.about98 .side{display:contents} /* grapes, text, then the links */
+.about98 fieldset{order:1;margin-top:0}
 .about98 .mag{font-size:64px}
 }
 
