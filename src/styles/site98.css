@@ -26,6 +26,17 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color
   body::before{position:sticky;flex:none;height:calc(100lvh + 100px);margin-bottom:calc(-100lvh - 100px)}
   body::after{content:"";flex:none;height:200vh}
 }
+/* iOS 26 also puts page content behind the status bar, but only once scrolled, and only while nothing fixed or sticky
+   touches the top edge: otherwise it paints flat colour there. So the page opens past a spare stretch of sky (the
+   padding; tail.js keeps scrolling out of it), the clouds start 6px down, and html::before fills in the strip above
+   them, holding still by moving with the scroll */
+@supports (-webkit-touch-callout:none) and (animation-timeline:scroll()){
+  body{padding-top:100vh}
+  html{overflow-anchor:none} /* or Safari moves the page as it loads in, and opens it partway down */
+  body::before{top:-100px;height:calc(100lvh + 200px);margin:-100vh 0 calc(100vh - 100lvh - 200px);clip-path:inset(106px 0 0)}
+  html::before{content:"";position:absolute;z-index:-1;top:-100px;left:0;right:0;height:calc(100lvh + 200px);clip-path:inset(0 0 calc(100% - 106px));pointer-events:none;background:#3a6fd0 url(/images/clouds.webp) center/cover no-repeat;animation:hold98 linear both;animation-timeline:scroll(root);animation-range:0px 100000px}
+}
+@keyframes hold98{to{transform:translateY(100000px)}}
 a{color:#00e}
 a:visited{color:#551a8b}
 
@@ -221,6 +232,14 @@ main>.window>.title-bar{position:sticky;top:0;z-index:1;padding-top:calc(3px + e
 main>.window>.title-bar [aria-label=Close]{position:relative}
 /* 44px tap area, mostly below the X: pinned, there's no screen above it */
 main>.window>.title-bar [aria-label=Close]::after{content:"";position:absolute;top:-3px;left:50%;width:44px;height:44px;transform:translateX(-50%)}
+@supports (-webkit-touch-callout:none) and (animation-timeline:scroll()){
+main>.window>.title-bar{top:6px}
+/* windows that fit the screen (.short98) need no pinning, and a flick would carry the bar off the top edge with them:
+   Safari then keeps its flat colour up */
+main>.short98>.title-bar{position:static}
+/* the strip of clouds above it hides what scrolls past */
+html:has(main>.window)::before{z-index:2}
+}
 .wrap98{--icons:0px;padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .folder98{grid-template-columns:minmax(0,1fr)}
 .table98 table{font-size:14px}
