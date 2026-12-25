@@ -1,4 +1,4 @@
-// Project content for /projects. Array order is display order. Layout lives in src/pages/projects.astro.
+// Project content for /projects. Array order is display order. Layout lives in src/components/ProjectsView.astro.
 import type { ImageMetadata } from "astro";
 
 import rf1 from "../assets/projects/rf-1-bare.jpg";
@@ -82,6 +82,8 @@ export interface Project {
   tabs: { name: string; sections: Section[] }[];
   quote?: { text: string; who: string };
 }
+
+export const STATUS = { complete: "Complete", wip: "In progress" };
 
 export const projects: Project[] = [
   {
