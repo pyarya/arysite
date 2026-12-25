@@ -248,8 +248,6 @@ dialog.pic98{--ph:calc(100dvh - min(190px,40dvh));--dw:min(calc(var(--w)*1px + 2
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
 .table98 table{font-size:14px}
 dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
-.pic98 .vp98{flex:1;min-height:0}
-.pic98 .vp98>div{height:100%;max-height:none;aspect-ratio:auto}
 .hide-sm{display:none}
 .intro98{grid-template-columns:1fr;gap:4px}
 .intro98 .groups{flex-direction:row}
