@@ -1,5 +1,5 @@
 ---
-// A 98.css window. `icon` is the program's title-bar icon; `close` makes the Close button go to that URL.
+// A 98.css window. `icon` is the program's title-bar icon; `close` makes the Close button go to that URL (src/scripts/windows.js).
 const { title, icon, close, class: cls = "", bodyClass = "page-body", ...rest } = Astro.props;
 ---
 
@@ -8,7 +8,7 @@ const { title, icon, close, class: cls = "", bodyClass = "page-body", ...rest } 
     <div class="title-bar-text">{icon && <img src={icon} alt="" />}{title}</div>
     {close && (
       <div class="title-bar-controls">
-        <button type="button" aria-label="Close" data-href={close} onclick="location.href=this.dataset.href"></button>
+        <button type="button" aria-label="Close" data-href={close}></button>
       </div>
     )}
   </div>

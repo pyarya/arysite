@@ -5,9 +5,9 @@ import '../styles/site98.css';
 import DesktopIcons from '../components/DesktopIcons.astro';
 
 const { PageTitle } = Astro.props;
-// Win98-style page change: old page fades out, new one rises like un-minimizing
-const open98 = { name: 'win98-open', duration: '.4s', easing: 'cubic-bezier(.2,.8,.2,1)', fillMode: 'both' };
-const close98 = { name: 'win98-close', duration: '.15s', easing: 'ease-in', fillMode: 'both' };
+// Win98-style page change: the old window minimizes into its desktop icon, then the new one opens from its own
+const open98 = { name: 'desk-open', duration: '.25s', delay: '.2s', easing: 'cubic-bezier(.2,.8,.2,1)', fillMode: 'both' };
+const close98 = { name: 'desk-close', duration: '.2s', easing: 'ease-in', fillMode: 'both' };
 const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close98, new: open98 } };
 ---
 
@@ -28,10 +28,11 @@ const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close
 	</head>
 	<body>
 		<DesktopIcons />
-		<main class="wrap98" transition:animate={win98}>
+		<main class="wrap98" transition:name="win98" transition:animate={win98}>
 			<slot />
 		</main>
 		<script src="../scripts/tail.js"></script>
+		<script src="../scripts/windows.js"></script>
 		<script>
 			// hourglass while the next page loads
 			document.addEventListener('astro:before-preparation', () => document.documentElement.classList.add('busy98'));
