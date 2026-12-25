@@ -112,13 +112,18 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .mailbar98>button:not(:disabled):active{box-shadow:inset -1px -1px #fff,inset 1px 1px grey}
 .mailbar98>button:disabled{color:grey;text-shadow:1px 1px #fff}
 .msep{width:2px;margin:2px 4px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
-.mtags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .inbox98{margin:0;padding:2px 6px;background:grey;color:#fff;font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:13px;-webkit-font-smoothing:auto}
 .inbox-list{height:auto;width:100%;max-height:70vh;box-sizing:border-box}
 .inbox-list table{width:100%;table-layout:fixed}
 .inbox-list .ic{width:24px}
 .inbox-list .from{width:110px}
 .inbox-list .rcv{width:100px}
+.inbox-list th button,.inbox-list th button:active{min-width:0;min-height:0;padding:0;background:none;box-shadow:none;font:inherit;-webkit-font-smoothing:inherit;color:inherit;text-shadow:none;cursor:pointer}
+.inbox-list th button:focus-visible{outline-offset:1px}
+/* the whole header is the button */
+.inbox-list th button::before{content:"";position:absolute;inset:0}
+.inbox-list th button::after{content:" ▼";font-size:9px}
+.inbox-list th[aria-sort=ascending] button::after{content:" ▲"}
 .inbox-list td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;padding:5px 6px}
 .inbox-list .subj a{text-decoration:none;color:#000}
 .inbox-list .subj span{color:#555}
