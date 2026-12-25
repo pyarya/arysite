@@ -27,13 +27,10 @@ const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close
 		<ClientRouter />
 	</head>
 	<body>
-		<!-- iOS: open below the spare sky (body's padding in site98.css), before anything is painted -->
-		<script is:inline>scrollTo(0, parseFloat(getComputedStyle(document.body).paddingTop))</script>
 		<DesktopIcons />
 		<main class="wrap98" transition:name="win98" transition:animate={win98}>
 			<slot />
 		</main>
-		<script src="../scripts/tail.js"></script>
 		<script src="../scripts/windows.js"></script>
 		<script src="../scripts/drag.js"></script>
 		<script>
