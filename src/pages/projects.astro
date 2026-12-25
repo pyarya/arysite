@@ -46,7 +46,7 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
               <Picture src={p.thumb ?? p.photos[p.cover].src} alt={p.photos[p.cover].alt ?? p.photos[p.cover].caption} formats={["avif"]} fallbackFormat="webp" widths={[480, 960]} sizes="(max-width: 720px) calc(100vw - 54px), (max-width: 1122px) calc(50vw - 91px), 470px" loading={k < 2 ? "eager" : "lazy"} fetchpriority={k === 0 ? "high" : undefined} />
             </span>
           </button>
-          <h2>{p.title}</h2>
+          <h2 data-open={p.slug}>{p.title}</h2>
           <div class="prose"><p>{p.summary}</p></div>
           <p class="meta">{STATUS[p.status]} · {p.context}</p>
         </article>

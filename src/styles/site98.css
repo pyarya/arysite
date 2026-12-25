@@ -93,7 +93,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 /* projects as an opened folder */
 .folder98{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;color:#000}
 .folder98[hidden]{display:none}
-.folder98 h2{margin:8px 0 4px;font-size:15px;overflow-wrap:anywhere}
+.folder98 h2{width:fit-content;margin:8px 0 4px;cursor:pointer;font-size:15px;overflow-wrap:anywhere}
 .folder98 .prose p{margin:0 0 4px}
 .folder98 .meta{margin:0;font-size:11.5px;color:#444}
 
