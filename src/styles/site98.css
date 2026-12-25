@@ -72,7 +72,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .post h1{font-size:18px}
 .post h2{font-size:15px}
 .post h3,.post h4{font-size:12px}
-.post pre{padding:8px;overflow-x:auto;background:#fff!important;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;font-size:12px}
+.post pre{margin:0 0 8px;padding:8px;overflow-x:auto;background:#fff!important;border:1px solid grey;box-shadow:none;font-size:12px}
 .post code{font-family:Consolas,"Courier New",monospace}
 .post blockquote{margin:6px 0;padding:6px 10px;background:#ffffe1;border:1px solid #000}
 .post table{border-collapse:collapse}
@@ -132,6 +132,14 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .inbox-list tr.sel a,.inbox-list tr.sel span,.inbox-list tr[data-open]:hover a,.inbox-list tr[data-open]:hover span{color:#fff}
 .inbox-list tr:is(.sel,[data-open]:hover)>.rcv{color:#ffffffde}
 @media (max-width:720px){.inbox-list .rcv{width:88px}.inbox-list td{font-size:14px}.inbox-list .subj span{display:none}}
+
+/* an opened post: message headers over a white message area */
+.mailhead98{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;padding:8px 10px;font-size:13px}
+.mailhead98 dt{font-weight:bold}
+.mailhead98 dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mailmsg98{padding:12px 14px;background:#fff;overflow-wrap:anywhere}
+.mailmsg98 .post{max-width:80ch}
+.mailback98{margin:8px 10px}
 
 /* Firefox ignores 98.css's ::-webkit-scrollbar rules; closest native look is grey colours */
 @supports not selector(::-webkit-scrollbar){*{scrollbar-color:#dfdfdf silver}}
