@@ -9,9 +9,8 @@
 html{overflow-y:scroll}
 /* iOS otherwise enlarges some text in landscape */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* windows rising in from below (or dragged) must not stretch the page; clip doesn't break the sticky taskbar */
-/* the box starts 50vh above the page, so the clip spares .taskbar::before */
-body{overflow:clip;margin:-50vh 0 0;padding-top:50vh}
+/* windows rising in from below (or dragged) must not stretch the page; clip doesn't break the sticky title bars */
+body{overflow:clip;margin:0}
 /* the clouds sit on their own fixed layer, sized to the largest viewport: phones ignore background-attachment:fixed
    and leave a flat band under the footer and behind the browser bars */
 html{background:#3a6fd0}
@@ -28,30 +27,26 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color
   body::after{content:"";flex:none;height:200vh}
   /* page-change snapshots stop at the address bar too: keep the live clouds up and animate only the window */
   html{view-transition-name:none}
-  .taskbar{view-transition-name:taskbar}
-  /* fixed, not sticky: Safari drops a sticky taskbar for a moment while tail.js brings the page back to the footer */
-  body .taskbar{position:fixed;left:0;right:0}
-  main.wrap98{margin-top:46px}
 }
 a{color:#00e}
 a:visited{color:#551a8b}
 
-/* taskbar */
-.taskbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:5px;height:46px;padding:4px calc(4px + env(safe-area-inset-right)) 4px calc(4px + env(safe-area-inset-left));box-sizing:border-box;background:silver;box-shadow:inset 0 -1px #0a0a0a,inset 0 -2px grey,inset 0 1px #dfdfdf,inset 0 2px #fff}
-/* iOS pulls the bar down when a scroll bounces off the top: show silver above it, not the clouds */
-.taskbar::before{content:"";position:absolute;bottom:100%;left:0;right:0;height:50vh;background:silver}
-.tbtn{display:inline-flex;flex:none;align-items:center;gap:7px;height:36px;padding:0 16px;font-family:var(--read);font-size:13.5px;-webkit-font-smoothing:auto;min-width:0;box-sizing:border-box;background:silver;color:#222;text-decoration:none;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #fff,inset -2px -2px grey,inset 2px 2px #dfdfdf}
-.tbtn:visited{color:#222}
-.tbtn:focus-visible{outline:1px dotted #000;outline-offset:-4px}
-.tbtn:active{box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey}
-.tbtn.start{font-weight:bold;padding:0 8px 0 4px}
-.tbtn.start img{width:28px;height:28px}
-.tbtn[aria-current=page]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset 1px 1px #0a0a0a,inset -2px -2px #dfdfdf,inset 2px 2px grey;background-color:#fff;background-image:repeating-conic-gradient(silver 0% 25%,#fff 0% 50%);background-size:2px 2px}
-.tsep{flex:none;width:2px;height:34px;margin:0 3px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
+/* desktop icons: a column at the left edge; on phones a row on Home only */
+.desk98{position:fixed;top:26px;left:max(8px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:10px}
+.desk98 a{width:72px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0;color:#fff;text-decoration:none;font-family:var(--read);font-size:12px;line-height:15px;-webkit-font-smoothing:auto;text-shadow:1px 1px #000,0 0 2px #000}
+.desk98 img{width:64px;height:64px;image-rendering:pixelated}
+.desk98 span{padding:0 3px}
+.desk98 a[aria-current] span{background:navy;outline:1px dotted #fff}
+.desk98 a:focus-visible,.desk98 a:active{outline:1px dotted #fff;background:#00008080}
+@media (max-height:520px){
+.desk98{top:6px;gap:2px}
+.desk98 img{width:32px;height:32px}
+}
 
 /* page frame */
 /* column with the footer pushed to the bottom of the viewport on short pages */
-.wrap98{flex:1;display:flex;flex-direction:column;gap:22px;width:100%;max-width:1040px;box-sizing:border-box;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
+/* --icons: the icon column's width, kept as margin so the page never covers the icons; centred once there's room */
+.wrap98{--icons:calc(74px + max(8px,env(safe-area-inset-left)));flex:1;display:flex;flex-direction:column;gap:22px;width:calc(100% - var(--icons));max-width:1040px;box-sizing:border-box;margin:0 0 0 max(var(--icons),(100% - 1040px)/2);padding:26px max(22px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) 22px}
 .wrap98>footer{margin-top:auto}
 .title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .title-bar-text img{width:16px;height:16px;vertical-align:-4px;margin-right:4px}
@@ -191,16 +186,11 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 /* desktop-style shortcut icons in a row under the Welcome window */
 .col98{display:flex;flex-direction:column;gap:16px;width:min(640px,100%)}
 .col98 .window{width:100%}
-.desk98{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 4px;height:auto}
-.desk98 a{width:64px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px;color:#fff;text-decoration:none;text-align:center;font-family:Tahoma,Verdana,"Segoe UI",sans-serif;font-size:12px;-webkit-font-smoothing:auto;text-shadow:1px 1px #000}
-.desk98 img{width:32px;height:32px;image-rendering:pixelated}
-.desk98 a:focus-visible,.desk98 a:active{outline:1px dotted #fff;background:#00008080}
 /* phone: icons in a column to the right of the player (col98 dissolves so all three share the flex row) */
 @media (max-width:720px){
   .hero98{column-gap:10px}
   .col98{display:contents}
   .hero98 .np98{order:1;flex:1 1 140px;min-width:0;max-width:224px}
-  .desk98{order:2;flex-direction:column;flex-wrap:nowrap;gap:6px}
 }
 .hero98 .title-bar{cursor:default;user-select:none;touch-action:none}
 .hero98 .page-body{text-align:center;margin:18px 22px 16px}
@@ -215,27 +205,19 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .groups button{font-size:12px}
 
 
-/* phone start menu (a native popover: light dismiss and Esc for free) */
-.mob-only{display:none}
-.startmenu98{position:fixed;inset:46px 0 0 0;width:auto;height:auto;margin:0;padding:3px;border:0;box-sizing:border-box;overflow-y:auto}
-.startmenu98:popover-open{display:block}
-/* without popover support (iOS before 17) the menu would cover every page */
-@supports not selector(:popover-open){.startmenu98{display:none}}
-.startmenu98 ul{list-style:none;margin:0;padding:2px 0;flex:1}
-.startmenu98 a{display:flex;align-items:center;gap:10px;padding:0 16px;height:52px;font-family:var(--read);font-size:16px;-webkit-font-smoothing:auto;color:#222;text-decoration:none}
-.startmenu98 a img{width:22px;height:22px}
-.startmenu98 a:hover,.startmenu98 a:focus-visible,.startmenu98 a[aria-current=page]{background:navy;color:#fff;outline:none}
-.startmenu98 hr{margin:3px 2px;border:0;box-shadow:inset 0 1px grey,inset 0 -1px #fff;height:2px}
-
 /* footer */
 .foot98 .window-body{text-align:center;margin:10px}
 
 @media (max-width:720px){
-.wrap98{padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.desk98.home{position:static;flex-direction:row;justify-content:center;gap:0;padding:14px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.desk98:not(.home){display:none}
+/* the only way back to the icons, so it stays in reach however far you scroll */
+main>.window>.title-bar{position:sticky;top:0;z-index:1;padding-top:calc(3px + env(safe-area-inset-top))}
+main>.window>.title-bar [aria-label=Close]{position:relative}
+/* 44px tap area, mostly below the X: pinned, there's no screen above it */
+main>.window>.title-bar [aria-label=Close]::after{content:"";position:absolute;top:-3px;left:50%;width:44px;height:44px;transform:translateX(-50%)}
+.wrap98{--icons:0px;padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 .grid98{grid-template-columns:minmax(0,1fr)}
-.desk-only{display:none}
-.mob-only{display:inline-flex}
-.tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
 .table98 table{font-size:14px}
 dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .hide-sm{display:none}
@@ -245,13 +227,13 @@ dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin
 .hero98 .mag{font-size:64px}
 }
 
+@media (max-width:360px){.desk98 img{width:32px;height:32px}}
+
 /* restore-from-minimized: grows up out of the bottom of the screen */
 @keyframes win98-open{from{opacity:0;transform:translateY(70vh) scale(.15)}}
 @keyframes win98-close{to{opacity:0}}
-@keyframes menu98-unroll{from{clip-path:inset(0 0 100% 0)}}
 .busy98,.busy98 *{cursor:progress!important}
 @media (prefers-reduced-motion:no-preference){
-  .startmenu98:popover-open{animation:menu98-unroll .2s ease-out}
   .hero98 .window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
   .hero98 .np98{animation-delay:.12s}
   /* one after another; --i sets the order */

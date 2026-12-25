@@ -2,7 +2,7 @@
 import { ClientRouter } from 'astro:transitions';
 import '../../public/98/98.css'; // bundled into the hashed site CSS; /admin still links the public copy
 import '../styles/site98.css';
-import Taskbar from '../components/Taskbar.astro';
+import DesktopIcons from '../components/DesktopIcons.astro';
 import Footer from '../components/Footer.astro';
 
 const { PageTitle } = Astro.props;
@@ -28,7 +28,7 @@ const win98 = { forwards: { old: close98, new: open98 }, backwards: { old: close
 		<ClientRouter />
 	</head>
 	<body>
-		<Taskbar />
+		<DesktopIcons />
 		<main class="wrap98" transition:animate={win98}>
 			<slot />
 			<Footer />

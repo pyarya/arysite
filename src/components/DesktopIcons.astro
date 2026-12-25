@@ -1,0 +1,20 @@
+---
+const icons = [
+  ["/", "About", "/images/misc/icon.png"],
+  ["/projects/", "Projects", "/images/icons/projects_folder.png"],
+  ["/posts/", "Posts", "/images/mail/mail_read.png"],
+  ["/art/", "Art", "/images/icons/frame_web-0.png"],
+];
+// first part of the path, so a post counts as Posts; /projects-b/ is the other version of Projects
+const section = Astro.url.pathname.split("/")[1].replace("projects-b", "projects");
+const current = section ? `/${section}/` : "/";
+---
+
+<nav class:list={["desk98", { home: current === "/" }]} aria-label="site">
+  {icons.map(([href, label, src]) => (
+    <a href={href} data-icon={href} aria-current={href === current ? "page" : undefined}><img src={src} alt="" /><span>{label}</span></a>
+  ))}
+  <a href="/Aryan_Aryal_Resume.pdf" class="resume" target="_blank" rel="noopener"><img src="/images/icons/certificate_seal.png" alt="" /><span>Resume.pdf</span></a>
+</nav>
+<script src="../scripts/resumebutton.js"></script>
+<script src="../scripts/analytics.js"></script>
