@@ -132,8 +132,8 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .inbox-list .subj a{text-decoration:none;color:#000}
 .inbox-list .subj span{color:#555}
 /* Tahoma's own bold is too heavy here and has no lighter one, so thicken the regular, as Windows 98 did */
-.inbox-list .unread td{-webkit-text-stroke:.6px}
-.inbox-list .unread :is(.rcv,.subj span){-webkit-text-stroke:0}
+.inbox-list .unread td{-webkit-text-stroke:.85px;letter-spacing:.3px}
+.inbox-list .unread :is(.rcv,.subj span){-webkit-text-stroke:0;letter-spacing:0}
 .inbox-list td.rcv{color:#222222de}
 .inbox-list td.ic{background:url(/images/mail/mail_read.png) center/16px 16px no-repeat}
 .inbox-list .unread td.ic{background-image:url(/images/mail/mail_unread.png)}
