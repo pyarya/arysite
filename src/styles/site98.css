@@ -14,6 +14,7 @@ body{overflow:clip;margin:0}
 /* the clouds sit on their own fixed layer, sized to the largest viewport: phones ignore background-attachment:fixed.
    iPhones don't draw fixed layers behind Safari's bars and show html's colour there. Drawing clouds there glitched: leave it */
 html{background:#3a6fd0}
+@supports (-webkit-touch-callout:none){html{background:silver}}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#3a6fd0 url(/images/clouds.webp) center/cover no-repeat}
 /* apart, so the minifier keeps the plain webp for browsers without type() */
 @supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
