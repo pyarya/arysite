@@ -25,8 +25,6 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color
   body{min-height:calc(100svh + 200vh)}
   body::before{position:sticky;flex:none;height:calc(100lvh + 100px);margin-bottom:calc(-100lvh - 100px)}
   body::after{content:"";flex:none;height:200vh}
-  /* page-change snapshots stop at the address bar too: keep the live clouds up and animate only the window */
-  html{view-transition-name:none}
 }
 a{color:#00e}
 a:visited{color:#551a8b}
@@ -243,7 +241,15 @@ dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin
 
 /* restore-from-minimized: grows up out of the bottom of the screen */
 @keyframes win98-open{from{opacity:0;transform:translateY(70vh) scale(.15)}}
-@keyframes win98-close{to{opacity:0}}
+/* page changes: into and out of a desktop icon; src/scripts/windows.js sets where */
+@keyframes desk-close{from,to{transform-origin:var(--close-x) var(--close-y)}to{opacity:0;transform:scale(.05)}}
+@keyframes desk-open{from,to{transform-origin:var(--open-x) var(--open-y)}from{opacity:0;transform:scale(.05)}}
+/* only the window is a snapshot: the live clouds and icons stay up, so the icons hold still and take clicks mid-animation.
+   iOS needs this too: snapshots stop at its address bar */
+html{view-transition-name:none}
+::view-transition{pointer-events:none}
+/* no morph between the two pages' sizes: hold the old window's place until it has closed, then take the new one's */
+::view-transition-group(win98){animation-duration:.2s;animation-timing-function:step-end}
 .busy98,.busy98 *{cursor:progress!important}
 @media (prefers-reduced-motion:no-preference){
   .hero98>.window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
@@ -251,7 +257,9 @@ dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin
   /* one after another; --i sets the order */
   .pop98{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*90ms) both}
 }
-/* Astro's page-change rise applies to every view transition; keep the page still while filtering */
+/* already opening from its icon */
+html.nav98 :is(.hero98 .window,main>.window:first-child){animation:none}
+/* Astro's page-change animation applies to every view transition; keep the page still while filtering */
 html.vt-filter main.wrap98{view-transition-name:none}
 @keyframes win98-minimize{to{opacity:0;transform:translateY(70vh) scale(.15)}}
 ::view-transition-group(*.pjcard){animation-duration:.4s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
