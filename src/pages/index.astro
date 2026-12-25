@@ -78,35 +78,6 @@ const SPOTIFY = 'https://open.spotify.com/user/mettarblx';
 </script>
 
 <script>
-  // Drag the home windows by their title bars, like real windows.
-  let z = 1;
-  document.addEventListener('astro:page-load', () => {
-    for (const win of document.querySelectorAll<HTMLElement>('.hero98 .window')) {
-      const bar = win.querySelector<HTMLElement>('.title-bar');
-      if (!bar) continue;
-      let x = 0, y = 0;
-      bar.addEventListener('mousedown', (e) => e.preventDefault()); // else a quick pull starts a native drag of the grapes
-      bar.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 || (e.target as Element).closest('button')) return;
-        win.style.zIndex = String(++z); // the window you grab comes to the front
-        const r = win.getBoundingClientRect();
-        const left = r.left - x, top = r.top - y; // untranslated position
-        const sx = e.clientX - x, sy = e.clientY - y;
-        bar.setPointerCapture(e.pointerId);
-        const move = (e: PointerEvent) => {
-          // keep at least part of the title bar on screen
-          x = Math.min(Math.max(e.clientX - sx, 60 - left - r.width), innerWidth - left - 60);
-          y = Math.min(Math.max(e.clientY - sy, 0 - top), innerHeight - top - 30);
-          win.style.translate = `${x}px ${y}px`;
-        };
-        bar.addEventListener('pointermove', move);
-        bar.addEventListener('lostpointercapture', () => bar.removeEventListener('pointermove', move), { once: true });
-      });
-    }
-  });
-</script>
-
-<script>
   // Now Playing: ask our Pages Function every 30s while the tab is visible.
   let timer: ReturnType<typeof setInterval> | undefined;
   async function refresh() {
