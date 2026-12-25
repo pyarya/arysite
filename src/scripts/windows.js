@@ -6,6 +6,13 @@ document.addEventListener('click', (e) => {
   if (x) navigate(x.dataset.href);
 });
 
+// people double-click desktop icons: the first click opens, the second must not open it again
+document.addEventListener('click', (e) => {
+  if (e.detail < 2 || !e.target.closest('.desk98 a')) return;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+
 // Switching pages shrinks the old window into its desktop icon and grows the new one out of its own (desk-close and
 // desk-open in site98.css). Each page highlights its icon, so the two pages say which icons those are.
 const iconOf = (page) => page.querySelector('[data-icon][aria-current]')?.dataset.icon;
