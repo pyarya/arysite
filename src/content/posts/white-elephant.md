@@ -7,6 +7,7 @@ image:
   alt: ""
 pubDate: 2026-12-25T15:28:11-06:00
 draft: true
+publishAt: 2026-12-28T09:00:00-06:00
 highlight: true
 tags:
   - books
@@ -15,7 +16,7 @@ tags:
 
 # Siddhartha
 
-I read this book in the summer of 2025 after my friend recommended it to me. It's content is culturally related to my background and also its ~120 pages and I love a tiny book - they give all the accomplishment of reading a big book but in such a tiny package!!
+I read this book in the summer of 2025 after my friend recommended it to me. Its content is culturally related to my background and also it's ~120 pages and I love a tiny book - they give all the accomplishment of reading a big book but in such a tiny package!!
 
 Anyways, it's probably my go-to recommendation when I talk about books because of the way Hesse takes us through Siddhartha's life, I think the main ideas are very relatable for everyone and I found it very easy to self-insert. Although a lot of his context for Hinduism and Buddhism is misunderstood, I think the story still covers the main ideas he's trying to get across really well.
 
