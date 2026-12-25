@@ -1,6 +1,6 @@
 ---
 title: Siddhartha, and white elephant
-description: ""
+description: "NOT a book review"
 author: aryan
 image:
   url: ""

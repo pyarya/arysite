@@ -17,7 +17,7 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
 ---
 
 <BaseLayout PageTitle="projects">
-  <Window title="Projects" icon="/images/icons/projects_folder.png" close="/" class="pop98">
+  <Window title="Projects" icon="/images/icons/projects_folder.png" close="/" class="pop98 scroll98">
     <div class="groups">
       <fieldset>
         <legend>Filter</legend>
@@ -259,6 +259,8 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
     function animateFilter(tag: string) {
       const cards = [...document.querySelectorAll<HTMLElement>("#pj-icons article")];
       if (!document.startViewTransition || document.getElementById("pj-icons")!.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches) return applyFilter(tag);
+      // where the window scrolls inside, a browser that can't keep the sliding cards in it just filters
+      if (getComputedStyle(document.querySelector(".scroll98 > .window-body")!).overflowY === "scroll" && !CSS.supports("view-transition-group", "contain")) return applyFilter(tag);
       cards.forEach((c) => {
         c.style.viewTransitionName = `pj-${c.id}`;
         c.style.viewTransitionClass = "pjcard";

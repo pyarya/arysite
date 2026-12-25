@@ -60,6 +60,16 @@ a:visited{color:#551a8b}
 .title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .title-bar-text img{width:16px;height:16px;vertical-align:-4px;margin-right:4px}
 .page-body{margin:10px 12px 12px}
+/* Projects and Art scroll inside their window; phones scroll the page, which lets the browser's bars shrink */
+@media (min-width:721px) and (min-height:521px){
+  html:has(.scroll98){overflow-y:hidden}
+  .scroll98{display:flex;flex-direction:column;max-height:calc(100vh - 52px);box-sizing:border-box}
+  .scroll98>*{flex:none}
+  .scroll98>.window-body{flex:0 1 auto;min-height:0;margin:0;padding:10px 12px 12px;overflow-y:scroll}
+  /* filtered projects slide inside the window, not over the desktop */
+  html.vt-filter .scroll98>.window-body{view-transition-name:pj-body;view-transition-group:contain}
+  ::view-transition-group-children(pj-body){overflow:clip}
+}
 .big{font-weight:bold;font-size:22px;line-height:1.1;margin:4px 0 8px}
 .status-bar-field{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* toggles (filters, view, thumbnails); 98.css has no pressed state */
@@ -83,7 +93,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .post th,.post td{border:1px solid grey;padding:2px 6px}
 
 /* group boxes */
-.groups{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
+.groups{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
 .groups fieldset{margin:0}
 .groups .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .notice98{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;margin:0}

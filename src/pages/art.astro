@@ -9,7 +9,7 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
 ---
 
 <BaseLayout PageTitle="art!">
-  <Window title="Art" icon="/images/icons/frame_web-0.png" close="/">
+  <Window title="Art" icon="/images/icons/frame_web-0.png" close="/" class="scroll98">
     <h1 class="mag" id="art-title" style="text-align: center">{[..."art!"].map((ch) => <span>{ch}</span>)}</h1>
     <div class="prose"><p>My art and photos.</p></div>
     <div class="art-filter" role="group" aria-label="Show">
