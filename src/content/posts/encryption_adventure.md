@@ -1,6 +1,6 @@
 ---
 title: encryption adventure!
-description: my notes while on an *attempted* fool's errand
+description: notes from a fool's errand, entirely in the first person!
 author: aryan
 image:
   url: ""
