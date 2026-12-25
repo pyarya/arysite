@@ -1,6 +1,5 @@
 ---
 import '../styles/art-grid.css';
-import '../styles/viewer.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Window from '../components/Window.astro';
 import { getCollection } from 'astro:content';
@@ -22,11 +21,17 @@ const sorted = pieces.sort((a, b) => b.data.date.getTime() - a.data.date.getTime
       {sorted.map((piece) => <ArtCard piece={piece} />)}
     </div>
   </Window>
-  <div id="viewer" class="image-viewer">
-    <span class="close">&times;</span>
-    <img id="viewer-img" alt="Full view" />
-    <div id="viewer-meta" class="metadata-box window"></div>
-  </div>
+  <dialog id="viewer" class="window dlg98 pic98" aria-labelledby="viewer-title">
+    <div class="title-bar">
+      <div class="title-bar-text" id="viewer-title"></div>
+      <div class="title-bar-controls"><button type="button" aria-label="Close" data-close></button></div>
+    </div>
+    <div class="vp98"><div><img id="viewer-img" alt="" hidden /></div></div>
+    <div class="scroll prose">
+      <p id="viewer-date"></p>
+      <p id="viewer-desc"></p>
+    </div>
+  </dialog>
   <script src="../scripts/viewer.js"></script>
   <script>
     // masonry: shown cards dealt left to right into columns, newest first; rebuilt on filter and on column-count change
