@@ -44,12 +44,11 @@ document.addEventListener('keydown', (e) => {
   const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (!step) return;
   e.preventDefault();
-  e.stopPropagation(); // the Projects page's arrow-key listener outlives it and would take this dialog for its own
   // filtered-out cards aren't in the grid, so this is exactly what's on screen
   const shown = [...document.querySelectorAll('.art-grid .art-card')].sort((a, b) => a.dataset.i - b.dataset.i);
   const next = shown[shown.indexOf(current) + step]; // undefined past either end: stays put
   if (next) show(next);
-}, true); // capture: runs before that listener
+});
 
 // never swap pages with the browser in modal mode
 document.addEventListener('astro:before-swap', () => document.getElementById('viewer')?.close());
