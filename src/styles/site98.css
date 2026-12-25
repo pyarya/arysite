@@ -243,15 +243,18 @@ dialog.pic98{--ph:calc(100dvh - min(190px,40dvh));--dw:min(calc(var(--w)*1px + 2
 .desk98:not(.home){display:none}
 @media (scripting:none){.desk98:not(.home){display:flex}} /* the X needs a script */
 /* the only way back to the icons, so it stays in reach however far you scroll */
-main>.window>.title-bar{position:sticky;top:0;z-index:1;padding-top:calc(3px + env(safe-area-inset-top))}
+main>.window>.title-bar{padding-top:calc(3px + env(safe-area-inset-top))}
+main>section>.title-bar{position:sticky;top:3px;z-index:1}
+/* the window's own top edge scrolls away, so the pinned bar brings a copy, exactly over the original until then */
+main>section>.title-bar::before{content:"";position:absolute;inset:-3px -3px auto;height:3px;background:silver;box-shadow:inset -1px 0 #0a0a0a,inset 1px 1px #dfdfdf,inset -2px 0 grey,inset 2px 2px #fff}
 main>.window>.title-bar [aria-label=Close]{position:relative}
 /* 44px tap area, mostly below the X: pinned, there's no screen above it */
 main>.window>.title-bar [aria-label=Close]::after{content:"";position:absolute;top:-3px;left:50%;width:44px;height:44px;transform:translateX(-50%)}
 @supports (-webkit-touch-callout:none) and (animation-timeline:scroll()){
-main>.window>.title-bar{top:6px}
+main>section>.title-bar{top:9px}
 /* windows that fit the screen (.short98) need no pinning, and a flick would carry the bar off the top edge with them:
    Safari then keeps its flat colour up */
-main>.short98>.title-bar{position:static}
+main>.short98>.title-bar{position:relative;top:0}
 /* the strip of clouds above it hides what scrolls past */
 html:has(main>.window)::before{z-index:2}
 }
