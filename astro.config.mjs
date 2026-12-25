@@ -15,8 +15,14 @@ const postImageSizes = () => (tree) => {
 export default defineConfig({
   site: 'https://pyarya.pages.dev',
   integrations: [],
-  // without this the build writes (width<=720px), which Safari before 16.4 ignores, losing the mobile layout
-  vite: { build: { cssTarget: ['safari15', 'ios15'] } },
+  vite: {
+    build: {
+      // without this the build writes (width<=720px), which Safari before 16.4 ignores, losing the mobile layout
+      cssTarget: ['safari15', 'ios15'],
+      // no scripts inside the HTML: after a page change Safari can fire astro:page-load before running those
+      assetsInlineLimit: 0,
+    },
+  },
   // Astro 7 defaults to JSX whitespace rules, which drop spaces between inline elements
   compressHTML: true,
   markdown: {
