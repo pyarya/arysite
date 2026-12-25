@@ -13,14 +13,14 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* the box starts 50vh above the page, so the clip spares .taskbar::before */
 body{overflow:clip;margin:-50vh 0 0;padding-top:50vh}
 /* the clouds sit on their own fixed layer, sized to the largest viewport: phones ignore background-attachment:fixed
-   and leave a flat band under the footer and behind the browser bars */
+   and leave a flat band at the end of the page and behind the browser bars */
 html{background:#3a6fd0}
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;background:#3a6fd0 url(/images/clouds.webp) center/cover no-repeat}
 /* apart, so the minifier keeps the plain webp for browsers without type() */
 @supports (background-image:image-set(url(a.avif) type("image/avif"))){body::before{background-image:image-set(url(/images/clouds.avif) type("image/avif"),url(/images/clouds.webp) type("image/webp"))}}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#222;font-family:"Pixelated MS Sans Serif",Arial;font-size:11px;-webkit-font-smoothing:none}
 /* iOS Safari cuts fixed layers off at the address bar but draws page content under it, so there the clouds are sticky.
-   ::after is spare sky below the footer for the bar to float over; src/scripts/tail.js stops scrolling at the footer.
+   ::after is spare sky below the page for the bar to float over; src/scripts/tail.js stops scrolling at the end of the page.
    200vh, because a hard flick can cross a whole screen before Safari tells the script */
 @supports (-webkit-touch-callout:none){
   body{min-height:calc(100svh + 200vh)}
@@ -29,7 +29,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color
   /* page-change snapshots stop at the address bar too: keep the live clouds up and animate only the window */
   html{view-transition-name:none}
   .taskbar{view-transition-name:taskbar}
-  /* fixed, not sticky: Safari drops a sticky taskbar for a moment while tail.js brings the page back to the footer */
+  /* fixed, not sticky: Safari drops a sticky taskbar for a moment while tail.js brings the page back */
   body .taskbar{position:fixed;left:0;right:0}
   main.wrap98{margin-top:46px}
 }
@@ -50,9 +50,7 @@ a:visited{color:#551a8b}
 .tsep{flex:none;width:2px;height:34px;margin:0 3px;box-shadow:inset -1px 0 #fff,inset 1px 0 grey}
 
 /* page frame */
-/* column with the footer pushed to the bottom of the viewport on short pages */
 .wrap98{flex:1;display:flex;flex-direction:column;gap:22px;width:100%;max-width:1040px;box-sizing:border-box;margin:0 auto;padding:26px max(22px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left))}
-.wrap98>footer{margin-top:auto}
 .title-bar-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .title-bar-text img{width:16px;height:16px;vertical-align:-4px;margin-right:4px}
 .page-body{margin:10px 12px 12px}
@@ -78,14 +76,19 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .post table{border-collapse:collapse}
 .post th,.post td{border:1px solid grey;padding:2px 6px}
 
-/* projects intro: text on the left, Filter and View stacked on the right */
-.intro98{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:start}
-.intro98 .groups{flex-direction:column;margin-top:4px}
-
 /* group boxes */
 .groups{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch;margin-top:10px}
 .groups fieldset{margin:0}
 .groups .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.notice98{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 10px;margin:0}
+.groups~*{margin-top:10px}
+
+/* projects as an opened folder */
+.folder98{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 18px;padding:14px;color:#000}
+.folder98[hidden]{display:none}
+.folder98 h2{margin:8px 0 4px;font-size:15px;overflow-wrap:anywhere}
+.folder98 .prose p{margin:0 0 4px}
+.folder98 .meta{margin:0;font-size:11.5px;color:#444}
 
 /* project grid */
 .grid98{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px} /* minmax: long title bars ellipsize instead of widening the page */
@@ -95,7 +98,7 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .card98 .window-body{flex:1;display:flex;flex-direction:column;margin:8px}
 .sunk{display:block;position:relative;width:100%;padding:2px;box-sizing:border-box;background:#fff;border:0;cursor:pointer;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;min-width:0;min-height:0}
 .sunk:active{box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
-.sunk:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+.sunk:focus-visible{outline:1px dotted #000;outline-offset:2px}
 .sunk .ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden}
 .sunk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hint{margin:4px 0 8px;color:#444}
@@ -216,20 +219,15 @@ dialog.dlg98::backdrop{background:rgba(0,0,0,0.25)}
 .startmenu98 a:hover,.startmenu98 a:focus-visible,.startmenu98 a[aria-current=page]{background:navy;color:#fff;outline:none}
 .startmenu98 hr{margin:3px 2px;border:0;box-shadow:inset 0 1px grey,inset 0 -1px #fff;height:2px}
 
-/* footer */
-.foot98 .window-body{text-align:center;margin:10px}
-
 @media (max-width:720px){
 .wrap98{padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.grid98{grid-template-columns:minmax(0,1fr)}
+.grid98,.folder98{grid-template-columns:minmax(0,1fr)}
 .desk-only{display:none}
 .mob-only{display:inline-flex}
 .tbtn.cur-mob{margin-left:auto;max-width:60vw;overflow:hidden}
 .table98 table{font-size:14px}
 dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .hide-sm{display:none}
-.intro98{grid-template-columns:1fr;gap:4px}
-.intro98 .groups{flex-direction:row}
 .mag{font-size:48px}
 .about98 .page-body{grid-template-columns:minmax(0,1fr);gap:12px;margin:12px}
 .about98 .mag{font-size:64px}
