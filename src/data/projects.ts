@@ -1,4 +1,4 @@
-// Project content for /projects. Array order is display order. Layout lives in src/components/ProjectsView.astro.
+// Project content for /projects. Array order is display order. Layout lives in src/pages/projects.astro.
 import type { ImageMetadata } from "astro";
 
 import rf1 from "../assets/projects/rf-1-bare.jpg";
@@ -25,6 +25,7 @@ import bmsRender from "../assets/projects/bms-render.png";
 import bmsRouting from "../assets/projects/bms-routing.png";
 import bmsRework from "../assets/projects/bms-rework.png";
 import bmsOnRobot from "../assets/projects/bms-on-robot.png";
+import bmsOnRobotThumb from "../assets/projects/bms-on-robot-thumb.jpg";
 import kenaiKoda from "../assets/projects/kenai-koda.png";
 import chairFull from "../assets/projects/chair-full.png";
 import chairBattery from "../assets/projects/chair-battery.png";
@@ -71,7 +72,7 @@ export interface Project {
   summary: string;
   /** Build order. */
   photos: Pic[];
-  /** Index into photos for the tile. */
+  /** Index into photos for the tile: the real thing, not a render, when there is a photo. */
   cover: number;
   /** Tile image when the cover photo crops badly to the tile's 4:3. */
   thumb?: ImageMetadata;
@@ -82,8 +83,6 @@ export interface Project {
   tabs: { name: string; sections: Section[] }[];
   quote?: { text: string; who: string };
 }
-
-export const STATUS = { complete: "Complete", wip: "In progress" };
 
 export const projects: Project[] = [
   {
@@ -405,7 +404,8 @@ export const projects: Project[] = [
       { src: bmsOnRobot, caption: "On-robot", alt: "Board installed in the AUV's electronics enclosure" },
       { src: kenaiKoda, caption: "Kenai & Koda", alt: "Renders of the AUVs Kenai and Koda" },
     ],
-    cover: 0,
+    cover: 3,
+    thumb: bmsOnRobotThumb,
     stats: [
       { value: "9th / 60", label: "RoboSub 2025" },
       { value: "#1", label: "Canadian team" },

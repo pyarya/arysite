@@ -5,8 +5,8 @@ const icons = [
   ["/posts/", "Posts", "/images/icons/folder.png"],
   ["/art/", "Art", "/images/icons/frame_web-0.png"],
 ];
-// first part of the path, so a post counts as Posts; /projects-b/ is the other version of Projects
-const section = Astro.url.pathname.split("/")[1].replace("projects-b", "projects");
+// first part of the path, so a post counts as Posts
+const section = Astro.url.pathname.split("/")[1];
 const current = section ? `/${section}/` : "/";
 ---
 

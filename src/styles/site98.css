@@ -85,19 +85,11 @@ button[aria-pressed=true]{font-weight:bold;box-shadow:inset -1px -1px #fff,inset
 .folder98 .prose p{margin:0 0 4px}
 .folder98 .meta{margin:0;font-size:11.5px;color:#444}
 
-/* project grid */
-.grid98{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px} /* minmax: long title bars ellipsize instead of widening the page */
-.grid98[hidden]{display:none}
-.card98{display:flex;flex-direction:column}
-.card98[hidden]{display:none}
-.card98 .window-body{flex:1;display:flex;flex-direction:column;margin:8px}
 .sunk{display:block;position:relative;width:100%;padding:2px;box-sizing:border-box;background:#fff;border:0;cursor:pointer;box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a;min-width:0;min-height:0}
 .sunk:active{box-shadow:inset -1px -1px #fff,inset 1px 1px grey,inset -2px -2px #dfdfdf,inset 2px 2px #0a0a0a}
 .sunk:focus-visible{outline:1px dotted #000;outline-offset:2px}
 .sunk .ph{display:block;position:relative;aspect-ratio:4/3;overflow:hidden}
 .sunk img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hint{margin:4px 0 8px;color:#444}
-.card98 .act{margin-top:auto;display:flex;justify-content:flex-end;padding-top:6px}
 .list98 tr[data-open]{cursor:pointer}
 .list98 tr[data-open]:hover>*{background-color:navy;color:#fff}
 .list98 a{color:inherit}
@@ -223,14 +215,14 @@ dialog.pic98{--ph:calc(100dvh - min(190px,40dvh));--dw:min(calc(var(--w)*1px + 2
 @media (max-width:720px){
 .desk98.home{position:static;flex-direction:row;justify-content:center;gap:0;padding:14px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
 .desk98:not(.home){display:none}
-:is(main>.window,.card98,.dlg98)>.title-bar{touch-action:auto}
+:is(main>.window,.dlg98)>.title-bar{touch-action:auto}
 /* the only way back to the icons, so it stays in reach however far you scroll */
 main>.window>.title-bar{position:sticky;top:0;z-index:1;padding-top:calc(3px + env(safe-area-inset-top))}
 main>.window>.title-bar [aria-label=Close]{position:relative}
 /* 44px tap area, mostly below the X: pinned, there's no screen above it */
 main>.window>.title-bar [aria-label=Close]::after{content:"";position:absolute;top:-3px;left:50%;width:44px;height:44px;transform:translateX(-50%)}
 .wrap98{--icons:0px;padding:14px max(10px,env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
-.grid98,.folder98{grid-template-columns:minmax(0,1fr)}
+.folder98{grid-template-columns:minmax(0,1fr)}
 .table98 table{font-size:14px}
 dialog.dlg98{box-sizing:border-box;width:100%;height:100%;max-height:none;margin:0;padding-bottom:calc(3px + env(safe-area-inset-bottom))}
 .hide-sm{display:none}
@@ -257,8 +249,7 @@ html{view-transition-name:none}
 @media (prefers-reduced-motion:no-preference){
   .hero98>.window{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
   .hero98 .np98{animation-delay:.12s}
-  /* one after another; --i sets the order */
-  .pop98{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) calc(var(--i,0)*90ms) both}
+  .pop98{animation:win98-open .4s cubic-bezier(.2,.8,.2,1) both}
 }
 /* already opening from its icon */
 html.nav98 :is(.hero98 .window,main>.window:first-child){animation:none}

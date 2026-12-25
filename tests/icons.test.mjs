@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { page } from './helpers.mjs';
 
 test('every page has the icons and no taskbar', () => {
-  for (const [p, cur] of [['', '/'], ['projects', '/projects/'], ['projects-b', '/projects/'], ['posts/udev-rules', '/posts/'], ['art', '/art/']]) {
+  for (const [p, cur] of [['', '/'], ['projects', '/projects/'], ['posts/udev-rules', '/posts/'], ['art', '/art/']]) {
     const h = page(p);
     assert.ok(!h.includes('taskbar') && !h.includes('startmenu'));
     assert.equal(h.match(/data-icon=/g).length, 4);
