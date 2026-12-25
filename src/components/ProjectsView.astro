@@ -190,7 +190,8 @@ const vpSizes = ({ width, height }: { width: number; height: number }) => {
 
   <script>
     // Listeners are delegated on document and bound once: with view transitions this module runs a single time.
-    const openDialog = () => document.querySelector<HTMLDialogElement>("dialog.dlg98[open]");
+    // data-cover: only case studies, because the listeners below outlive this page and Art has a dlg98 dialog too
+    const openDialog = () => document.querySelector<HTMLDialogElement>("dialog.dlg98[data-cover][open]");
 
     function showPhoto(d: HTMLDialogElement, i: number) {
       const imgs = d.querySelectorAll<HTMLImageElement>(".vp98 img");
