@@ -30,8 +30,8 @@ document.addEventListener("click", async (e) => {
   if (!tab) return; // blocked: the link itself opens the local copy
   e.preventDefault();
   tab.opener = null;
-  tab.document.title = "Resume.pdf";
-  tab.document.body.innerHTML = `Opening <a href="${LOCAL}">Resume.pdf</a>...`;
+  tab.document.title = "Resume";
+  tab.document.body.innerHTML = `Opening <a href="${LOCAL}">Resume</a>...`;
   const link = await Promise.race([askOverleaf(), new Promise((done) => setTimeout(done, 5000))]);
   tab.location.replace(link || new URL(LOCAL, location.href));
 });

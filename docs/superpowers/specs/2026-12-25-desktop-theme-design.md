@@ -1,5 +1,7 @@
 # Desktop theme: design
 
+> Changed while building: Projects kept the folder and `/projects-b/` is gone; the window is "About", with a Credits tab; the posts filter became a sort on Received; every window drags on computers.
+
 ## Why
 
 Feedback on the site: "I can't really tell what thing you're attempting to emulate. Posts is Emails, Art is an Image

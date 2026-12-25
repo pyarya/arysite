@@ -30,9 +30,18 @@ document.addEventListener('pointerdown', (e) => {
     bar.removeEventListener('pointermove', move);
     // moving a window doesn't lengthen the page: add room to scroll to the end of one dragged down
     const bottom = (el) => el.getBoundingClientRect().bottom;
-    const lowest = Math.max(...[...document.querySelectorAll('main .window')].map(bottom));
+    const lowest = Math.max(...[...document.querySelectorAll('main .window:not(dialog, dialog *)')].map(bottom));
     document.body.style.paddingBottom = `${Math.max(0, lowest - bottom(document.querySelector('main')))}px`;
   }, { once: true });
+});
+
+// a narrower screen could leave a dragged window out of reach. Width only: a phone's address bar changes the height
+let width = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === width) return;
+  width = innerWidth;
+  for (const win of document.querySelectorAll('main .window')) win.style.translate = '';
+  document.body.style.paddingBottom = '';
 });
 
 // a dialog opens in its usual place every time

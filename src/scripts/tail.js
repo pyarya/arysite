@@ -39,8 +39,11 @@ for (const type of ['touchend', 'touchcancel']) {
   }, { passive: true });
 }
 document.addEventListener('astro:page-load', () => stopAtEnds());
-// the next page also opens below the spare sky; the first one does so in BaseLayout.astro
-document.addEventListener('astro:after-swap', () => {
+// the next page also opens below the spare sky, and so does one Safari brings back from its cache; the first one does so
+// in BaseLayout.astro
+function skipSpareSky() {
   const top = parseFloat(getComputedStyle(document.body).paddingTop);
   if (scrollY < top) scrollTo({ top, behavior: 'instant' });
-});
+}
+document.addEventListener('astro:after-swap', skipSpareSky);
+addEventListener('pageshow', skipSpareSky);

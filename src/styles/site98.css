@@ -225,8 +225,9 @@ dialog.pic98{--ph:calc(100dvh - min(190px,40dvh));--dw:min(calc(var(--w)*1px + 2
 
 
 @media (max-width:720px){
-.desk98.home{position:static;flex-direction:row;justify-content:center;gap:0;padding:14px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+.desk98{position:static;flex-direction:row;justify-content:center;gap:0;padding:14px max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
 .desk98:not(.home){display:none}
+@media (scripting:none){.desk98:not(.home){display:flex}} /* the X needs a script */
 :is(main>.window,.dlg98)>.title-bar{touch-action:auto}
 /* the only way back to the icons, so it stays in reach however far you scroll */
 main>.window>.title-bar{position:sticky;top:0;z-index:1;padding-top:calc(3px + env(safe-area-inset-top))}

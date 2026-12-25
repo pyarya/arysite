@@ -1,5 +1,7 @@
 # Desktop Theme Implementation Plan
 
+> Changed while building: Projects kept the folder and `/projects-b/` is gone; the window is "About", with a Credits tab; the posts filter became a sort on Received; every window drags on computers.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make every page read as one Windows 98 program opened from a desktop icon, with two versions of Projects to compare.

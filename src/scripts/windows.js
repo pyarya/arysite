@@ -6,9 +6,10 @@ document.addEventListener('click', (e) => {
   if (x) navigate(x.dataset.href);
 });
 
-// people double-click desktop icons: the first click opens, the second must not open it again
-document.addEventListener('click', (e) => {
-  if (e.detail < 2 || !e.target.closest('.desk98 a')) return;
+// people double-click icons and pictures: the first click opens, the second must not open it again, or close the dialog
+// that just opened by landing on its backdrop. On window, to run before the pages' own listeners on document
+window.addEventListener('click', (e) => {
+  if (e.detail < 2 || !e.target.closest('.desk98 a') && e.target.tagName !== 'DIALOG') return;
   e.preventDefault();
   e.stopPropagation();
 }, true);
