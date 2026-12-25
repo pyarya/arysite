@@ -25,7 +25,7 @@ is a website menu dressed as a taskbar, and Ary doesn't like how it looks.
 |---|---|---|
 | Home | "About Aryan" box | grapes |
 | Projects | folder | `projects_folder.png` |
-| Posts | mail program; a post is an opened email | `mail_read.png` |
+| Posts | mail program; a post is an opened email | `folder.png` (Ary's choice) |
 | Art | picture folder; a picture opens in an image viewer window | `frame_web-0.png` |
 | Now Playing, 404 | small windows | none (grapes are Ary's alone) |
 
