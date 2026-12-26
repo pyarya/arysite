@@ -16,5 +16,16 @@ const current = section ? `/${section}/` : "/";
   ))}
   <a href="/Aryan_Aryal_Resume.pdf" class="resume" target="_blank" rel="noopener"><img src="/images/icons/certificate_seal.png" alt="" /><span>Resume</span></a>
 </nav>
-<script src="../scripts/resumebutton.js"></script>
+<script>
+  // The resume takes about 2 s to come from Overleaf (functions/Aryan_Aryal_Resume.pdf.js), so start on hover, touch or focus.
+  let asked = 0;
+  for (const type of ["pointerover", "focusin"]) {
+    document.addEventListener(type, (e) => {
+      const link = (e.target as Element).closest?.<HTMLAnchorElement>("a.resume");
+      if (!link || Date.now() - asked < 60_000) return;
+      asked = Date.now();
+      fetch(link.href).catch(() => {});
+    });
+  }
+</script>
 <script src="../scripts/analytics.js"></script>
